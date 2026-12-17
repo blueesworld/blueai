@@ -8,18 +8,14 @@
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.min.mjs" type="module"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#e9eaf2;
-  --mute:#9aa0b4;
-  --line:rgba(255,255,255,.11);
-  --bg:#121426;
-  --side:rgba(18,20,38,.72);
-  --panel:rgba(255,255,255,.055);
-  --panel2:rgba(255,255,255,.09);
-  --accent:#5b8cff;
-  --accent2:#8b5cf6;
+  --ink:#e9eaf2;--mute:#9aa0b4;--line:rgba(255,255,255,.11);
+  --bg:#121426;--side:rgba(18,20,38,.72);--panel:rgba(255,255,255,.055);
+  --accent:#5b8cff;--accent2:#8b5cf6;
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
@@ -36,24 +32,9 @@ body{
   -webkit-font-smoothing:antialiased;
   overflow:hidden;
 }
-aside.glass{
-  background:var(--side);
-  border-right:1px solid var(--line);
-  backdrop-filter:blur(18px) saturate(140%);
-  -webkit-backdrop-filter:blur(18px) saturate(140%);
-}
-.glass{
-  background:var(--panel);
-  border:1px solid var(--line);
-  backdrop-filter:blur(16px) saturate(140%);
-  -webkit-backdrop-filter:blur(16px) saturate(140%);
-}
-.glass-strong{
-  background:rgba(24,27,52,.88);
-  border:1px solid rgba(255,255,255,.13);
-  backdrop-filter:blur(24px) saturate(160%);
-  -webkit-backdrop-filter:blur(24px) saturate(160%);
-}
+aside.glass{background:var(--side);border-right:1px solid var(--line);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+.glass{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%)}
+.glass-strong{background:rgba(24,27,52,.88);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%)}
 .glow{box-shadow:0 18px 50px rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.06) inset}
 .btn{background:linear-gradient(135deg,#4f83ff,#7c5cf6);color:#fff;transition:transform .15s ease, filter .15s ease}
 .btn:hover{filter:brightness(1.08)}
@@ -61,24 +42,9 @@ aside.glass{
 .btn:disabled{opacity:.5;pointer-events:none}
 .ghost{transition:background .15s ease, color .15s ease}
 .ghost:hover{background:rgba(255,255,255,.07)}
-input,textarea,select{
-  background:rgba(255,255,255,.05);
-  border:1px solid rgba(255,255,255,.14);
-  color:var(--ink);
-  border-radius:12px;
-  padding:.65rem .85rem;
-  width:100%;
-  font:inherit;
-  font-size:.95rem;
-  transition:border-color .15s, background .15s, box-shadow .15s;
-}
+input,textarea,select{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);color:var(--ink);border-radius:12px;padding:.65rem .85rem;width:100%;font:inherit;font-size:.95rem;transition:border-color .15s, background .15s, box-shadow .15s}
 input::placeholder,textarea::placeholder{color:#8a90a6}
-input:focus,textarea:focus,select:focus{
-  outline:0;
-  border-color:rgba(91,140,255,.65);
-  background:rgba(255,255,255,.07);
-  box-shadow:0 0 0 3px rgba(91,140,255,.16);
-}
+input:focus,textarea:focus,select:focus{outline:0;border-color:rgba(91,140,255,.65);background:rgba(255,255,255,.07);box-shadow:0 0 0 3px rgba(91,140,255,.16)}
 textarea.bare{border:0;background:transparent;padding:.5rem .25rem;box-shadow:none}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 select option{background:#181b34;color:#e9eaf2}
@@ -101,85 +67,45 @@ input[type=range]{padding:0;accent-color:var(--accent);border:0;background:trans
 ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:8px}
 ::-webkit-scrollbar-track{background:transparent}
 
-.model-pill{
-  display:inline-flex;align-items:center;gap:.4rem;
-  padding:.4rem .8rem;border-radius:999px;font-size:.82rem;font-weight:500;
-  transition:background .15s, border-color .15s;
-  cursor:pointer;border:1px solid transparent;
-}
+.model-pill{display:inline-flex;align-items:center;gap:.4rem;padding:.4rem .8rem;border-radius:999px;font-size:.82rem;font-weight:500;transition:background .15s, border-color .15s;cursor:pointer;border:1px solid transparent}
 .model-pill:hover{background:rgba(255,255,255,.07)}
-.model-pill.active{
-  background:rgba(91,140,255,.16);
-  border-color:rgba(91,140,255,.45);
-}
-.plan-badge{
-  font-size:.66rem;font-weight:700;padding:.14rem .48rem;border-radius:999px;
-  text-transform:uppercase;letter-spacing:.04em;
-}
+.model-pill.active{background:rgba(91,140,255,.16);border-color:rgba(91,140,255,.45)}
+.plan-badge{font-size:.66rem;font-weight:700;padding:.14rem .48rem;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
 .plan-free{background:rgba(148,163,184,.18);color:#aab2c5;border:1px solid rgba(148,163,184,.25)}
 .plan-pro{background:rgba(251,191,36,.14);color:#f6c453;border:1px solid rgba(251,191,36,.35)}
 
-.modal-backdrop{
-  position:fixed;inset:0;z-index:50;
-  background:rgba(8,10,22,.72);
-  backdrop-filter:blur(10px);
-  -webkit-backdrop-filter:blur(10px);
-  display:grid;place-items:center;padding:1rem;
-}
-.modal-card{
-  border-radius:20px;
-  background:linear-gradient(160deg,rgba(29,32,62,.96),rgba(19,22,44,.96));
-  border:1px solid rgba(255,255,255,.12);
-  box-shadow:0 24px 70px rgba(0,0,0,.55), 0 1px 0 rgba(255,255,255,.05) inset;
-}
+.modal-backdrop{position:fixed;inset:0;z-index:50;background:rgba(8,10,22,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;place-items:center;padding:1rem}
+.modal-card{border-radius:20px;background:linear-gradient(160deg,rgba(29,32,62,.96),rgba(19,22,44,.96));border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 70px rgba(0,0,0,.55), 0 1px 0 rgba(255,255,255,.05) inset}
 
-.feat-card{
-  border-radius:14px;padding:1rem;
-  background:rgba(255,255,255,.04);
-  border:1px solid rgba(255,255,255,.08);
-}
-.plan-card{
-  border-radius:16px;padding:1.15rem;
-  background:rgba(255,255,255,.04);
-  border:1px solid rgba(255,255,255,.1);
-  cursor:pointer;
-  transition:border-color .15s, background .15s;
-}
+.feat-card{border-radius:14px;padding:1rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.plan-card{border-radius:16px;padding:1.15rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);cursor:pointer;transition:border-color .15s, background .15s}
 .plan-card:hover{background:rgba(255,255,255,.065)}
-.plan-card.selected{
-  border-color:rgba(91,140,255,.65);
-  background:rgba(91,140,255,.1);
-}
-.plan-card.pro-selected{
-  border-color:rgba(251,191,36,.6);
-  background:rgba(251,191,36,.08);
-}
+.plan-card.selected{border-color:rgba(91,140,255,.65);background:rgba(91,140,255,.1)}
+.plan-card.pro-selected{border-color:rgba(251,191,36,.6);background:rgba(251,191,36,.08)}
 
 .toggle{position:relative;width:42px;height:24px;border-radius:999px;background:rgba(255,255,255,.15);transition:background .2s;cursor:pointer;flex-shrink:0}
 .toggle.on{background:linear-gradient(135deg,#4f83ff,#7c5cf6)}
 .toggle::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
 .toggle.on::after{transform:translateX(18px)}
 
-.side-item{
-  display:flex;align-items:center;gap:.6rem;
-  padding:.5rem .7rem;border-radius:12px;
-  font-size:.875rem;transition:background .15s, color .15s;
-  cursor:pointer;color:#c8ccdc;
-}
+.side-item{display:flex;align-items:center;gap:.6rem;padding:.5rem .7rem;border-radius:12px;font-size:.875rem;transition:background .15s, color .15s;cursor:pointer;color:#c8ccdc}
 .side-item:hover{background:rgba(255,255,255,.07);color:#fff}
 .side-item.active{background:rgba(91,140,255,.14);color:#fff}
 
-.msg-user{
-  background:rgba(91,140,255,.16);
-  border:1px solid rgba(91,140,255,.28);
-  border-radius:20px 20px 6px 20px;
-}
-.msg-ai{
-  background:rgba(255,255,255,.045);
-  border:1px solid rgba(255,255,255,.08);
-  border-radius:20px 20px 20px 6px;
-  padding:1rem 1.2rem;
-}
+.msg-user{background:rgba(91,140,255,.16);border:1px solid rgba(91,140,255,.28);border-radius:20px 20px 6px 20px}
+.msg-ai{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:20px 20px 20px 6px;padding:1rem 1.2rem}
+
+/* Attachments */
+.att-chip{display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .6rem;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-size:.75rem;color:#c8ccdc;max-width:220px}
+.att-chip img{width:28px;height:28px;object-fit:cover;border-radius:6px;flex-shrink:0}
+.att-chip .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.att-remove{margin-left:.25rem;opacity:.6;cursor:pointer;line-height:1}
+.att-remove:hover{opacity:1;color:#f87171}
+.pending-att{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 .25rem .5rem}
+.msg-att{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem}
+.msg-att img{max-width:180px;max-height:180px;border-radius:10px;border:1px solid rgba(255,255,255,.12);cursor:pointer}
+.msg-att .doc-chip{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .6rem;border-radius:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-size:.75rem;color:#c8ccdc}
+.drag-over{outline:2px dashed rgba(91,140,255,.7);outline-offset:-6px;background:rgba(91,140,255,.06)!important}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -210,14 +136,8 @@ const MODELS = {
   'blue-2.0ultra':{ name: 'Blue AI 2.0 Ultra', desc: 'Unlimited Use, alle Features',             tag: 'blue-ai:2.0-ultra', pro: true  }
 };
 const PLANS = {
-  free: {
-    name: 'Free', price: 0,
-    features: ['Blue AI 1.0 & 2.0', 'Basis-Geschwindigkeit', 'Standard-Kontext']
-  },
-  pro: {
-    name: 'Pro', price: 1.99,
-    features: ['Blue AI 1.1 Pro, 2.0 Pro & Ultra', 'Desktop App', 'Voice Feature', 'Unlimited Use']
-  }
+  free: { name:'Free', price:0, features:['Blue AI 1.0 & 2.0','Basis-Geschwindigkeit','Standard-Kontext'] },
+  pro:  { name:'Pro',  price:1.99, features:['Blue AI 1.1 Pro, 2.0 Pro & Ultra','Desktop App','Voice Feature','Unlimited Use'] }
 };
 const PRO_CODE = '9921';
 
@@ -228,7 +148,8 @@ const DEFAULT_SYSTEM = [
   '- Wenn dir Informationen fehlen oder du unsicher bist, sag das offen, statt etwas zu erfinden.',
   '- Bei unklaren Fragen stelle höchstens eine kurze Rückfrage.',
   '- Erkenne die Absicht hinter einer Frage, auch bei Tippfehlern, Umgangssprache oder sehr kurzen Nachrichten.',
-  '- Code kommt in Markdown-Codeblöcken mit Sprachangabe, Rechenwege Schritt für Schritt.'
+  '- Code kommt in Markdown-Codeblöcken mit Sprachangabe, Rechenwege Schritt für Schritt.',
+  '- Wenn Dateien oder Bilder angehängt sind, beziehe dich auf deren Inhalt.'
 ].join('\n');
 const MODEL_EXTRA = {
   'blue-1.0': 'Halte Antworten kurz und direkt.',
@@ -240,7 +161,7 @@ const MODEL_EXTRA = {
 const approxTok = t => Math.ceil(t.length / 3.5);
 function fitHistory(msgs, budget) {
   const out = []; let used = 0;
-  for (let i = msgs.length - 1; i >= 0; i--) { used += approxTok(msgs[i].content); if (used > budget && out.length) break; out.unshift(msgs[i]); }
+  for (let i = msgs.length - 1; i >= 0; i--) { used += approxTok(msgs[i].content || ''); if (used > budget && out.length) break; out.unshift(msgs[i]); }
   return out;
 }
 const BROWSER_MODELS = {
@@ -252,27 +173,18 @@ const BROWSER_MODELS = {
 };
 const WEBLLM_URL = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm';
 const DEFAULTS = {
-  backend: 'browser',
-  endpoint: 'http://localhost:11434',
-  temperature: 0.7,
-  top_p: 0.9,
-  num_ctx: 4096,
+  backend: 'browser', endpoint: 'http://localhost:11434',
+  temperature: 0.7, top_p: 0.9, num_ctx: 4096,
   system: DEFAULT_SYSTEM,
   tags: {
-    'blue-1.0': MODELS['blue-1.0'].tag,
-    'blue-1.1pro': MODELS['blue-1.1pro'].tag,
-    'blue-2.0': MODELS['blue-2.0'].tag,
-    'blue-2.0pro': MODELS['blue-2.0pro'].tag,
+    'blue-1.0': MODELS['blue-1.0'].tag, 'blue-1.1pro': MODELS['blue-1.1pro'].tag,
+    'blue-2.0': MODELS['blue-2.0'].tag, 'blue-2.0pro': MODELS['blue-2.0pro'].tag,
     'blue-2.0ultra': MODELS['blue-2.0ultra'].tag
   },
-  voiceEnabled: false,
-  showTimestamps: false,
-  autoTitle: true,
-  soundEffects: false,
-  fontSize: 16
+  voiceEnabled: false, showTimestamps: false, autoTitle: true, soundEffects: false, fontSize: 16
 };
 
-/* ---------- Auth mit Plan ---------- */
+/* ---------- Auth ---------- */
 async function hash(pw, salt) {
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(salt), iterations: 150000, hash: 'SHA-256' }, k, 256);
@@ -298,16 +210,12 @@ const Auth = {
   logout() { localStorage.removeItem('blue_session'); },
   current() { const s = this.session(); return s ? this.users()[s.email] || null : null; },
   update(patch) { const u = this.current(); const users = this.users(); users[u.email] = { ...u, ...patch }; store.set('blue_users', users); },
-  upgradeToPro() {
-    const u = this.current(); if (!u) return;
-    const users = this.users(); users[u.email] = { ...u, plan: 'pro' };
-    store.set('blue_users', users);
-  },
+  upgradeToPro() { const u = this.current(); if (!u) return; const users = this.users(); users[u.email] = { ...u, plan: 'pro' }; store.set('blue_users', users); },
   remove() { const u = this.current(); const users = this.users(); delete users[u.email]; store.set('blue_users', users); localStorage.removeItem('blue_data_' + u.id); this.logout(); }
 };
 
 /* ---------- Zustand ---------- */
-const S = { user: null, data: null, view: 'chat', busy: false, ctrl: null, sidebar: false, voiceActive: false };
+const S = { user: null, data: null, view: 'chat', busy: false, ctrl: null, sidebar: false, voiceActive: false, pendingAtt: [] };
 function loadData() {
   S.data = store.get('blue_data_' + S.user.id, null) || { chats: [], active: null, model: 'blue-2.0', settings: structuredClone(DEFAULTS) };
   if (S.data.settings && !S.data.settings.customSystem) S.data.settings.system = DEFAULT_SYSTEM;
@@ -319,6 +227,102 @@ const chat = () => S.data.chats.find(c => c.id === S.data.active);
 function newChat() { const c = { id: uid(), title: 'Neuer Chat', messages: [], created: Date.now() }; S.data.chats.unshift(c); S.data.active = c.id; S.view = 'chat'; save(); render(); }
 const isPro = () => !!(S.user && S.user.plan === 'pro');
 const canUseModel = id => isPro() || !MODELS[id].pro;
+
+/* ---------- Datei-Verarbeitung ---------- */
+const IMG_TYPES = ['image/png','image/jpeg','image/webp','image/gif','image/bmp'];
+const TEXT_TYPES = ['text/plain','text/markdown','text/csv','application/json','text/html','text/xml','application/xml','application/javascript'];
+const MAX_FILE_MB = 15;
+
+function readAsDataURL(file) {
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+}
+function readAsText(file) {
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsText(file); });
+}
+function readAsArrayBuffer(file) {
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsArrayBuffer(file); });
+}
+
+async function extractPdf(file) {
+  try {
+    const pdfjs = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.min.mjs');
+    pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.worker.min.mjs';
+    const buf = await readAsArrayBuffer(file);
+    const pdf = await pdfjs.getDocument({ data: buf }).promise;
+    let text = '';
+    const maxPages = Math.min(pdf.numPages, 40);
+    for (let i = 1; i <= maxPages; i++) {
+      const page = await pdf.getPage(i);
+      const tc = await page.getTextContent();
+      text += tc.items.map(it => it.str).join(' ') + '\n';
+    }
+    if (pdf.numPages > maxPages) text += `\n[PDF hat ${pdf.numPages} Seiten – nur die ersten ${maxPages} wurden gelesen.]`;
+    return text.trim();
+  } catch (e) {
+    return '[PDF-Text konnte nicht extrahiert werden: ' + e.message + ']';
+  }
+}
+async function extractDocx(file) {
+  try {
+    const buf = await readAsArrayBuffer(file);
+    const result = await window.mammoth.extractRawText({ arrayBuffer: buf });
+    return (result.value || '').trim();
+  } catch (e) {
+    return '[DOCX-Text konnte nicht extrahiert werden: ' + e.message + ']';
+  }
+}
+
+async function processFile(file) {
+  if (file.size > MAX_FILE_MB * 1024 * 1024) {
+    toast(`Datei zu groß (max. ${MAX_FILE_MB} MB): ${file.name}`);
+    return null;
+  }
+  const type = file.type;
+  const name = file.name;
+  const ext = name.split('.').pop().toLowerCase();
+
+  if (IMG_TYPES.includes(type) || ['png','jpg','jpeg','webp','gif','bmp'].includes(ext)) {
+    const dataUrl = await readAsDataURL(file);
+    const base64 = dataUrl.split(',')[1];
+    return { kind: 'image', name, mime: type || 'image/png', dataUrl, base64, size: file.size };
+  }
+  if (type === 'application/pdf' || ext === 'pdf') {
+    const text = await extractPdf(file);
+    return { kind: 'doc', name, mime: 'application/pdf', text, size: file.size };
+  }
+  if (type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || ext === 'docx') {
+    const text = await extractDocx(file);
+    return { kind: 'doc', name, mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', text, size: file.size };
+  }
+  if (TEXT_TYPES.includes(type) || ['txt','md','csv','json','log','xml','html','js','css','py','ts','yaml','yml'].includes(ext)) {
+    const text = await readAsText(file);
+    return { kind: 'doc', name, mime: type || 'text/plain', text, size: file.size };
+  }
+  if (ext === 'doc') {
+    return { kind: 'doc', name, mime: 'application/msword', text: '[Altes .doc-Format wird nicht unterstützt – bitte als .docx speichern.]', size: file.size };
+  }
+  toast(`Dateityp nicht unterstützt: ${name}`);
+  return null;
+}
+
+function attSummary(att) {
+  if (att.kind === 'image') return `Bild: ${att.name}`;
+  return `Datei: ${att.name} (${att.text.length} Zeichen Text extrahiert)`;
+}
+
+/* ---------- Pending Attachments UI ---------- */
+function renderPendingAtt() {
+  const box = $('#pendingAtt');
+  if (!box) return;
+  box.innerHTML = S.pendingAtt.map((a, i) => {
+    const label = a.kind === 'image'
+      ? `<img src="${a.dataUrl}" alt="">`
+      : `<i data-lucide="file-text" class="w-4 h-4"></i>`;
+    return `<span class="att-chip">${label}<span class="name">${esc(a.name)}</span><span class="att-remove" data-rm="${i}" title="Entfernen">✕</span></span>`;
+  }).join('');
+  box.querySelectorAll('[data-rm]').forEach(x => x.onclick = () => { S.pendingAtt.splice(+x.dataset.rm, 1); renderPendingAtt(); });
+  icons();
+}
 
 /* ---------- Backend ---------- */
 async function getEngine(modelId, onStatus) {
@@ -352,18 +356,57 @@ async function streamOllama(reply, msgs, st) {
   }
 }
 
+/* ---------- Nachricht mit Anhängen bauen ---------- */
+function buildApiMessages(historyMsgs, st, sys) {
+  // historyMsgs: Chat-Nachrichten bis vor der aktuellen Antwort
+  const result = [{ role: 'system', content: sys }];
+  // Für Ollama: Bilder nur in der letzten User-Nachricht als images-Array
+  const trimmed = fitHistory(historyMsgs, Math.floor(st.num_ctx * 0.7) - approxTok(sys));
+  trimmed.forEach((m, idx) => {
+    const isLast = idx === trimmed.length - 1;
+    let content = m.content || '';
+    const atts = m.attachments || [];
+    const docAtts = atts.filter(a => a.kind === 'doc');
+    const imgAtts = atts.filter(a => a.kind === 'image');
+
+    if (docAtts.length) {
+      content += '\n\n[Angehängte Dateien]\n' + docAtts.map(a => `--- ${a.name} ---\n${a.text}`).join('\n\n');
+    }
+    if (imgAtts.length) {
+      if (st.backend !== 'ollama') {
+        content += '\n\n[Angehängte Bilder: ' + imgAtts.map(a => a.name).join(', ') + ' – Bildanalyse im Browser-Backend nicht verfügbar]';
+      } else {
+        content += '\n\n[Angehängte Bilder: ' + imgAtts.map(a => a.name).join(', ') + ']';
+      }
+    }
+    const obj = { role: m.role, content };
+    // Ollama: images nur bei letzter User-Nachricht, base64 ohne Prefix
+    if (isLast && m.role === 'user' && imgAtts.length && st.backend === 'ollama') {
+      obj.images = imgAtts.map(a => a.base64);
+    }
+    result.push(obj);
+  });
+  return result;
+}
+
 /* ---------- Chat-Steuerung ---------- */
 async function send(text) {
-  text = text.trim(); if (!text || S.busy) return;
+  text = text.trim();
+  const hasAtt = S.pendingAtt.length > 0;
+  if ((!text && !hasAtt) || S.busy) return;
   if (!canUseModel(S.data.model)) { openPlansModal(); return; }
   if (!chat()) newChat();
   const c = chat(), st = S.data.settings;
-  c.messages.push({ role: 'user', content: text });
-  if (c.messages.length === 1 && st.autoTitle) c.title = text.slice(0, 48);
+
+  const attachments = S.pendingAtt.splice(0);
+  const displayText = text || (hasAtt ? '(Anhang gesendet)' : '');
+  c.messages.push({ role: 'user', content: displayText, attachments });
+  if (c.messages.length === 1 && st.autoTitle) c.title = (text || attachments[0]?.name || 'Neuer Chat').slice(0, 48);
+
   const reply = { role: 'assistant', content: '', model: S.data.model };
-  c.messages.push(reply); S.busy = true; S.ctrl = new AbortController(); save(); renderMessages();
+  c.messages.push(reply); S.busy = true; S.ctrl = new AbortController(); save(); renderMessages(); renderPendingAtt();
   const sys = st.system + '\n\n' + MODEL_EXTRA[S.data.model];
-  const msgs = [{ role: 'system', content: sys }, ...fitHistory(c.messages.slice(0, -1), Math.floor(st.num_ctx * 0.7) - approxTok(sys)).map(({ role, content }) => ({ role, content }))];
+  const msgs = buildApiMessages(c.messages.slice(0, -1), st, sys);
   S.aborted = false;
   try {
     if (st.backend === 'ollama') await streamOllama(reply, msgs, st); else await streamBrowser(reply, msgs, st);
@@ -373,7 +416,7 @@ async function send(text) {
     else {
       reply.error = true;
       reply.content = st.backend === 'ollama'
-        ? 'Keine Verbindung zum lokalen Modell.\n\n**Details:** ' + e.message + '\n\n1. Läuft Ollama? `ollama serve`\n2. Erlaubt Ollama diese Seite? `OLLAMA_ORIGINS="*" ollama serve`\n3. Stimmt der Endpoint in den Einstellungen (aktuell `' + st.endpoint + '`)?\n4. Existiert das Modell? `ollama list`'
+        ? 'Keine Verbindung zum lokalen Modell.\n\n**Details:** ' + e.message + '\n\n1. Läuft Ollama? `ollama serve`\n2. Erlaubt Ollama diese Seite? `OLLAMA_ORIGINS="*" ollama serve`\n3. Stimmt der Endpoint in den Einstellungen (aktuell `' + st.endpoint + '`)?\n4. Existiert das Modell? `ollama list`\n5. Für Bilder: nutze ein Vision-Modell wie `llava` oder `qwen2.5vl` und setze den Tag passend.'
         : 'Das Modell konnte nicht im Browser gestartet werden.\n\n**Details:** ' + e.message + '\n\n1. Nutze aktuelles Chrome oder Edge (WebGPU nötig).\n2. Öffne die Seite über `http://localhost` oder Vercel, nicht per Doppelklick auf die Datei.\n3. Beim ersten Start wird das Modell einmalig geladen (Internet nötig, 0,7–2 GB, danach im Browser-Cache).\n4. Genug freier Speicher? Sonst in den Einstellungen auf „Ollama“ wechseln.';
     }
   }
@@ -383,7 +426,12 @@ async function send(text) {
 function regen() {
   const c = chat(); if (!c || S.busy) return;
   while (c.messages.length && c.messages.at(-1).role === 'assistant') c.messages.pop();
-  const last = c.messages.pop(); if (last) send(last.content);
+  const last = c.messages.pop(); if (last) {
+    if (last.attachments && last.attachments.length) {
+      S.pendingAtt = last.attachments;
+      send(last.content === '(Anhang gesendet)' ? '' : last.content);
+    } else send(last.content);
+  }
 }
 
 /* ---------- Rendering ---------- */
@@ -467,10 +515,17 @@ function renderBody() {
   const b = $('#body'), f = $('#foot');
   const pro = isPro();
   f.innerHTML = `<div class="max-w-3xl mx-auto">
-    <div class="glass rounded-2xl pl-4 pr-2 py-2 flex items-end gap-2 shadow-lg">
-      <textarea id="inp" rows="1" placeholder="Frag Blue AI etwas…" class="bare resize-none max-h-48 flex-1"></textarea>
-      ${pro ? `<button id="voiceInput" class="ghost rounded-full p-2.5 shrink-0 mb-0.5 text-[color:var(--mute)] hover:text-blue-400" aria-label="Spracheingabe"><i data-lucide="mic" class="w-5 h-5"></i></button>` : ''}
-      <button id="sendBtn" class="btn rounded-full p-2.5 shrink-0 mb-0.5" aria-label="Senden"></button>
+    <div id="dropZone" class="glass rounded-2xl pl-4 pr-2 py-2 shadow-lg transition-all">
+      <div id="pendingAtt" class="pending-att"></div>
+      <div class="flex items-end gap-2">
+        <button id="attachBtn" class="ghost rounded-full p-2.5 shrink-0 text-[color:var(--mute)] hover:text-blue-400" aria-label="Datei anhängen" title="Bild oder Dokument anhängen">
+          <i data-lucide="paperclip" class="w-5 h-5"></i>
+        </button>
+        <input id="fileInput" type="file" class="hidden" multiple accept="image/*,.pdf,.docx,.txt,.md,.csv,.json,.log,.xml,.html,.js,.css,.py,.ts,.yaml,.yml">
+        <textarea id="inp" rows="1" placeholder="Frag Blue AI etwas… (Dateien per 📎 oder Drag & Drop)" class="bare resize-none max-h-48 flex-1"></textarea>
+        ${pro ? `<button id="voiceInput" class="ghost rounded-full p-2.5 shrink-0 mb-0.5 text-[color:var(--mute)] hover:text-blue-400" aria-label="Spracheingabe"><i data-lucide="mic" class="w-5 h-5"></i></button>` : ''}
+        <button id="sendBtn" class="btn rounded-full p-2.5 shrink-0 mb-0.5" aria-label="Senden"></button>
+      </div>
     </div>
     <p class="text-center text-xs text-[color:var(--mute)] mt-2.5 px-2">
       ${S.data.settings.backend === 'ollama' ? 'Läuft lokal über ' + esc(S.data.settings.endpoint) : 'Läuft komplett in deinem Browser'}
@@ -483,9 +538,43 @@ function renderBody() {
   inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } });
   $('#sendBtn').onclick = () => S.busy ? S.ctrl?.abort() : go();
   function go() { const v = inp.value; inp.value = ''; inp.style.height = 'auto'; send(v); updateSend(); }
+
+  const fi = $('#fileInput');
+  $('#attachBtn').onclick = () => fi.click();
+  fi.onchange = async () => {
+    const files = [...fi.files];
+    fi.value = '';
+    for (const file of files) {
+      const att = await processFile(file);
+      if (att) { S.pendingAtt.push(att); renderPendingAtt(); }
+    }
+  };
+  const dz = $('#dropZone');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+  dz.addEventListener('drop', async e => {
+    e.preventDefault(); dz.classList.remove('drag-over');
+    const files = [...(e.dataTransfer?.files || [])];
+    for (const file of files) {
+      const att = await processFile(file);
+      if (att) { S.pendingAtt.push(att); renderPendingAtt(); }
+    }
+  });
+  // Also allow dropping anywhere on body
+  document.body.ondragover = e => { e.preventDefault(); };
+  document.body.ondrop = async e => {
+    if (e.target.closest('#dropZone')) return;
+    e.preventDefault();
+    const files = [...(e.dataTransfer?.files || [])];
+    for (const file of files) {
+      const att = await processFile(file);
+      if (att) { S.pendingAtt.push(att); renderPendingAtt(); }
+    }
+  };
+
   const voiceInp = $('#voiceInput');
   if (voiceInp) voiceInp.onclick = startVoiceInput;
-  renderMessages(); updateSend();
+  renderPendingAtt(); renderMessages(); updateSend();
 }
 function updateSend() { const b = $('#sendBtn'); if (b) { b.innerHTML = `<i data-lucide="${S.busy ? 'square' : 'arrow-up'}" class="w-5 h-5"></i>`; b.setAttribute('aria-label', S.busy ? 'Stopp' : 'Senden'); icons(); } }
 
@@ -501,13 +590,17 @@ function renderMessages(keepScroll) {
   if (!c || !c.messages.length) {
     box.innerHTML = `<div class="text-center pt-[20vh]">
       <h1 class="text-3xl font-semibold mb-2">Wie kann ich dir helfen, ${esc(S.user.name.split(' ')[0])}?</h1>
-      <p class="text-sm text-[color:var(--mute)]">Wähle oben ein Modell und stelle deine erste Frage.</p>
+      <p class="text-sm text-[color:var(--mute)]">Wähle oben ein Modell und stelle deine erste Frage.<br>Du kannst Bilder und PDFs/DOCX per 📎 anhängen.</p>
     </div>`; icons(); return;
   }
   box.innerHTML = c.messages.map((m, i) => {
     if (m.role === 'user') {
+      const atts = m.attachments || [];
+      const attHtml = atts.length ? `<div class="msg-att">${atts.map(a => a.kind === 'image'
+        ? `<img src="${a.dataUrl}" alt="${esc(a.name)}" data-preview="${i}">`
+        : `<span class="doc-chip"><i data-lucide="file-text" class="w-3.5 h-3.5"></i>${esc(a.name)}</span>`).join('')}</div>` : '';
       return `<div class="flex justify-end">
-        <div class="msg-user rounded-3xl px-5 py-2.5 max-w-[80%] whitespace-pre-wrap leading-relaxed text-sm">${esc(m.content)}</div>
+        <div class="msg-user rounded-3xl px-5 py-2.5 max-w-[80%] whitespace-pre-wrap leading-relaxed text-sm">${attHtml}${esc(m.content)}</div>
       </div>`;
     }
     return `<div class="msg-ai md ${m.error ? 'text-red-300' : ''}">
@@ -521,17 +614,20 @@ function renderMessages(keepScroll) {
       </div>` : ''}
     </div>`;
   }).join('');
+  // image preview
+  box.querySelectorAll('[data-preview]').forEach(img => img.onclick = () => {
+    const mi = +img.dataset.preview; const m = chat().messages[mi];
+    const a = (m.attachments || []).find(x => x.kind === 'image');
+    if (a) modal(`<div class="text-center"><img src="${a.dataUrl}" class="max-w-full max-h-[75vh] rounded-xl mx-auto"><div class="mt-3 text-sm text-[color:var(--mute)]">${esc(a.name)}</div></div>`, true);
+  });
   icons(); if (atBottom || !keepScroll) body.scrollTop = body.scrollHeight;
 }
 
-/* ---------- Voice Input (Pro feature) ---------- */
+/* ---------- Voice Input ---------- */
 let recognition = null;
 function startVoiceInput() {
   if (!isPro()) { openPlansModal(); return; }
-  if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
-    toast('Spracherkennung wird in diesem Browser nicht unterstützt.');
-    return;
-  }
+  if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) { toast('Spracherkennung wird in diesem Browser nicht unterstützt.'); return; }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!recognition) {
     recognition = new SR();
@@ -549,7 +645,7 @@ function startVoiceInput() {
 
 /* ---------- Bindings ---------- */
 function bindShell() {
-  $('#new').onclick = () => { S.sidebar = false; newChat(); };
+  $('#new').onclick = () => { S.sidebar = false; S.pendingAtt = []; newChat(); };
   $('#menu').onclick = () => { S.sidebar = true; render(); };
   $('#scrim').onclick = () => { S.sidebar = false; render(); };
   $('#modelBtn').onclick = e => { e.stopPropagation(); $('#modelMenu').classList.toggle('hidden'); };
@@ -641,22 +737,14 @@ function openPlansModal() {
   const buy = $('#buyPro');
   if (buy) buy.onclick = () => {
     const code = prompt('Gib den Aktionscode ein (Tipp: 9921):');
-    if (code === PRO_CODE) {
-      Auth.upgradeToPro(); S.user = Auth.current();
-      closeModal(); render(); toast('Pro erfolgreich freigeschaltet!');
-    } else {
-      toast('Ungültiger Code. Versuche es mit „9921“.');
-    }
+    if (code === PRO_CODE) { Auth.upgradeToPro(); S.user = Auth.current(); closeModal(); render(); toast('Pro erfolgreich freigeschaltet!'); }
+    else toast('Ungültiger Code. Versuche es mit „9921“.');
   };
   const redeem = $('#redeemCode');
   if (redeem) redeem.onclick = () => {
     const code = $('#promoCode').value.trim();
-    if (code === PRO_CODE) {
-      Auth.upgradeToPro(); S.user = Auth.current();
-      closeModal(); render(); toast('Pro erfolgreich freigeschaltet!');
-    } else {
-      $('#promoErr').textContent = 'Ungültiger Code. Versuche es mit „9921“.';
-    }
+    if (code === PRO_CODE) { Auth.upgradeToPro(); S.user = Auth.current(); closeModal(); render(); toast('Pro erfolgreich freigeschaltet!'); }
+    else $('#promoErr').textContent = 'Ungültiger Code. Versuche es mit „9921“.';
   };
   const pc = $('#promoCode');
   if (pc) pc.addEventListener('keydown', e => { if (e.key === 'Enter') $('#redeemCode')?.click(); });
@@ -680,17 +768,11 @@ function renderAuth() {
             <div class="text-sm font-medium mb-2">Plan wählen</div>
             <div class="grid grid-cols-2 gap-2">
               <button data-plan="free" class="plan-card !p-3 text-left ${selectedPlan==='free'?'selected':''}" id="regFree">
-                <div class="flex items-center gap-2 mb-1">
-                  <i data-lucide="sparkles" class="w-4 h-4 text-gray-300"></i>
-                  <span class="font-semibold text-sm">Free</span>
-                </div>
+                <div class="flex items-center gap-2 mb-1"><i data-lucide="sparkles" class="w-4 h-4 text-gray-300"></i><span class="font-semibold text-sm">Free</span></div>
                 <div class="text-xs text-[color:var(--mute)]">0,00 €</div>
               </button>
               <button data-plan="pro" class="plan-card !p-3 text-left ${selectedPlan==='pro'?'pro-selected':''}" id="regPro">
-                <div class="flex items-center gap-2 mb-1">
-                  <i data-lucide="crown" class="w-4 h-4 text-amber-400"></i>
-                  <span class="font-semibold text-sm text-amber-400">Pro</span>
-                </div>
+                <div class="flex items-center gap-2 mb-1"><i data-lucide="crown" class="w-4 h-4 text-amber-400"></i><span class="font-semibold text-sm text-amber-400">Pro</span></div>
                 <div class="text-xs text-[color:var(--mute)]">1,99 €</div>
               </button>
             </div>
@@ -744,6 +826,7 @@ function openSettings() {
         <div class="grid grid-cols-2 gap-2">
           ${Object.entries(st.tags).map(([k, v]) => `<label class="block text-xs">${MODELS[k]?.name || k}<input data-tag="${k}" value="${esc(v)}" class="mt-0.5 mono text-xs"></label>`).join('')}
         </div>
+        <p class="text-xs text-[color:var(--mute)]">Für Bildanalyse über Ollama: Vision-Modell (z. B. <span class="mono">llava</span>) als Tag setzen.</p>
       </div>
       <div class="glass rounded-xl p-4 space-y-3">
         <h3 class="font-semibold text-xs uppercase tracking-wider text-[color:var(--mute)]">Generierung</h3>
