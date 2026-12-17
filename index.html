@@ -8,52 +8,264 @@
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#ececec;--mute:#9b9b9b;--line:rgba(255,255,255,.1);--bg:#212121;--side:#171717;--panel:#2f2f2f;--accent:#3d7bff}
+:root{
+  --ink:#ececec;--mute:#9b9b9b;--line:rgba(255,255,255,.12);
+  --bg:#1a1a2e;--side:rgba(26,26,46,.65);--panel:rgba(255,255,255,.06);
+  --accent:#3d7bff;--accent2:#8b5cf6;--accent3:#06b6d4;
+  --glass:rgba(255,255,255,.06);--glass-border:rgba(255,255,255,.12);
+  --glass-hover:rgba(255,255,255,.1);
+}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);-webkit-font-smoothing:antialiased}
-aside.glass{background:var(--side);border:0}
-.glass{background:var(--panel);border:0}
-.glow{box-shadow:0 8px 30px rgba(0,0,0,.45)}
-.btn{background:#fff;color:#0d0d0d;transition:background .15s}
-.btn:hover{background:#e3e3e3}
-.btn:disabled{opacity:.5}
-.ghost{transition:background .15s}
-.ghost:hover{background:rgba(255,255,255,.08)}
-input,textarea,select{background:transparent;border:1px solid rgba(255,255,255,.18);color:var(--ink);border-radius:12px;padding:.65rem .85rem;width:100%;font:inherit;font-size:.95rem;transition:border-color .15s}
-input::placeholder,textarea::placeholder{color:#8e8e8e}
-input:focus,textarea:focus,select:focus{outline:0;border-color:rgba(255,255,255,.5)}
+body{
+  font-family:'Inter',ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:var(--ink);
+  background:linear-gradient(135deg,#0f0c29 0%,#1a1a2e 25%,#24243e 50%,#302b63 75%,#24243e 100%);
+  background-attachment:fixed;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:-2;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 10%,rgba(61,123,255,.25),transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 30%,rgba(139,92,246,.2),transparent 60%),
+    radial-gradient(ellipse 70% 50% at 50% 90%,rgba(6,182,212,.15),transparent 60%);
+  animation:bgPulse 12s ease-in-out infinite alternate;
+}
+body::after{
+  content:'';position:fixed;inset:0;z-index:-1;
+  background:radial-gradient(circle at 50% 50%,transparent 0%,rgba(10,10,20,.4) 100%);
+  pointer-events:none;
+}
+@keyframes bgPulse{
+  0%{opacity:.7;transform:scale(1)}
+  100%{opacity:1;transform:scale(1.05)}
+}
+aside.glass{background:var(--side);border:0;backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%)}
+.glass{
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  backdrop-filter:blur(24px) saturate(180%);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);
+}
+.glass-strong{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.14);
+  backdrop-filter:blur(32px) saturate(200%);
+  -webkit-backdrop-filter:blur(32px) saturate(200%);
+}
+.glow{box-shadow:0 8px 32px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.05) inset}
+.btn{background:linear-gradient(135deg,#3d7bff,#8b5cf6);color:#fff;transition:all .2s ease;position:relative;overflow:hidden}
+.btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.2),transparent);opacity:0;transition:opacity .2s}
+.btn:hover::before{opacity:1}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 25px rgba(61,123,255,.4)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.5;pointer-events:none}
+.ghost{transition:all .2s ease;border-radius:14px}
+.ghost:hover{background:var(--glass-hover);transform:translateY(-1px)}
+input,textarea,select{
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.14);
+  color:var(--ink);border-radius:14px;padding:.65rem .85rem;width:100%;
+  font:inherit;font-size:.95rem;transition:all .2s ease;
+  backdrop-filter:blur(8px);
+}
+input::placeholder,textarea::placeholder{color:#8e8e9e}
+input:focus,textarea:focus,select:focus{
+  outline:0;border-color:rgba(61,123,255,.6);
+  background:rgba(255,255,255,.07);
+  box-shadow:0 0 0 3px rgba(61,123,255,.15);
+}
 textarea.bare{border:0;background:transparent;padding:.5rem .25rem;box-shadow:none}
-button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-select option{background:#2f2f2f}
-input[type=range]{padding:0;accent-color:#fff;border:0}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+select option{background:#1a1a2e;color:#ececec}
+input[type=range]{padding:0;accent-color:var(--accent);border:0;background:transparent}
 .mono{font-family:'JetBrains Mono',monospace}
 .md{font-size:1rem}
-.md p{margin:.6em 0;line-height:1.75}.md ul{list-style:disc;padding-left:1.5em}.md ol{list-style:decimal;padding-left:1.5em}.md li{margin:.25em 0}
+.md p{margin:.6em 0;line-height:1.75}
+.md ul{list-style:disc;padding-left:1.5em}
+.md ol{list-style:decimal;padding-left:1.5em}
+.md li{margin:.25em 0}
 .md h1,.md h2,.md h3{font-weight:600;margin:1em 0 .4em}
 .md code:not(pre code){background:rgba(255,255,255,.1);padding:.12em .4em;border-radius:6px;font-size:.88em}
-.md pre{position:relative;background:#0d0d0d;border-radius:12px;padding:1rem;overflow-x:auto;margin:.9em 0;font-size:.85rem;line-height:1.6}
+.md pre{position:relative;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:1rem;overflow-x:auto;margin:.9em 0;font-size:.85rem;line-height:1.6;backdrop-filter:blur(8px)}
 .md pre code{font-family:'JetBrains Mono',monospace}
-.copy{position:absolute;top:.5rem;right:.5rem;font-size:.72rem;padding:.25rem .6rem;border-radius:8px;background:rgba(255,255,255,.1)}
+.copy{position:absolute;top:.5rem;right:.5rem;font-size:.72rem;padding:.25rem .6rem;border-radius:8px;background:rgba(255,255,255,.1);transition:all .15s;backdrop-filter:blur(8px)}
 .copy:hover{background:rgba(255,255,255,.18)}
-.dot{animation:p 1.2s infinite}.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+.dot{animation:p 1.2s infinite;display:inline-block}
+.dot:nth-child(2){animation-delay:.2s}
+.dot:nth-child(3){animation-delay:.4s}
 @keyframes p{0%,80%,100%{opacity:.25}40%{opacity:1}}
-::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:8px}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* liquid glass card effects */
+.liquid-card{
+  position:relative;
+  background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.12);
+  backdrop-filter:blur(30px) saturate(200%);
+  -webkit-backdrop-filter:blur(30px) saturate(200%);
+  border-radius:24px;
+  overflow:hidden;
+}
+.liquid-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);
+}
+.liquid-card::after{
+  content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:radial-gradient(circle,rgba(61,123,255,.08) 0%,transparent 70%);
+  pointer-events:none;animation:liquidShimmer 8s ease-in-out infinite;
+}
+@keyframes liquidShimmer{
+  0%,100%{transform:translate(0,0)}
+  50%{transform:translate(10%,10%)}
+}
+
+/* model pill */
+.model-pill{
+  display:inline-flex;align-items:center;gap:.4rem;
+  padding:.4rem .9rem;border-radius:999px;font-size:.82rem;font-weight:500;
+  transition:all .25s cubic-bezier(.4,0,.2,1);
+  cursor:pointer;border:1px solid transparent;
+}
+.model-pill:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.model-pill.active{
+  background:linear-gradient(135deg,rgba(61,123,255,.3),rgba(139,92,246,.3));
+  border-color:rgba(61,123,255,.5);
+  box-shadow:0 0 20px rgba(61,123,255,.2);
+}
+
+/* plan badge */
+.plan-badge{
+  font-size:.68rem;font-weight:700;padding:.15rem .5rem;border-radius:999px;
+  text-transform:uppercase;letter-spacing:.04em;
+}
+.plan-free{background:rgba(107,114,128,.3);color:#9ca3af;border:1px solid rgba(107,114,128,.3)}
+.plan-pro{background:linear-gradient(135deg,rgba(251,191,36,.2),rgba(245,158,11,.2));color:#fbbf24;border:1px solid rgba(251,191,36,.4);box-shadow:0 0 12px rgba(251,191,36,.15)}
+
+/* auth / modal backdrop */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:50;
+  background:rgba(10,10,25,.7);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  display:grid;place-items:center;padding:1rem;
+  animation:fadeIn .25s ease;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-card{
+  animation:slideUp .3s cubic-bezier(.4,0,.2,1);
+  border-radius:24px;
+  background:linear-gradient(135deg,rgba(30,30,55,.95),rgba(20,20,40,.95));
+  border:1px solid rgba(255,255,255,.1);
+  backdrop-filter:blur(40px);
+  box-shadow:0 24px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.05) inset;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* sidebar item */
+.side-item{
+  display:flex;align-items:center;gap:.6rem;
+  padding:.55rem .75rem;border-radius:12px;
+  font-size:.875rem;transition:all .18s ease;
+  cursor:pointer;color:#c8c8d4;
+}
+.side-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.side-item.active{background:rgba(61,123,255,.15);color:#fff;border-left:2px solid var(--accent)}
+
+/* animated gradient text */
+.gradient-text{
+  background:linear-gradient(135deg,#3d7bff,#8b5cf6,#06b6d4);
+  background-size:200% 200%;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation:gradShift 6s ease infinite;
+}
+@keyframes gradShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+/* message bubble */
+.msg-user{
+  background:linear-gradient(135deg,rgba(61,123,255,.25),rgba(139,92,246,.2));
+  border:1px solid rgba(61,123,255,.25);
+  backdrop-filter:blur(12px);
+  border-radius:24px 24px 6px 24px;
+}
+.msg-ai{
+  background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.08);
+  backdrop-filter:blur(16px);
+  border-radius:24px 24px 24px 6px;
+  padding:1rem 1.25rem;
+}
+
+/* voice button pulse */
+.voice-pulse{animation:voicePulse 2s ease-in-out infinite}
+@keyframes voicePulse{0%,100%{box-shadow:0 0 0 0 rgba(61,123,255,.4)}50%{box-shadow:0 0 0 12px rgba(61,123,255,0)}}
+
+/* feature card */
+.feat-card{
+  border-radius:16px;padding:1rem;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08);
+  transition:all .25s ease;
+}
+.feat-card:hover{background:rgba(255,255,255,.07);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+
+/* plan selector card */
+.plan-card{
+  border-radius:20px;padding:1.25rem;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.1);
+  transition:all .3s cubic-bezier(.4,0,.2,1);
+  cursor:pointer;position:relative;overflow:hidden;
+}
+.plan-card:hover{transform:translateY(-3px);background:rgba(255,255,255,.07);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.plan-card.selected{
+  border-color:rgba(61,123,255,.7);
+  background:linear-gradient(135deg,rgba(61,123,255,.15),rgba(139,92,246,.1));
+  box-shadow:0 0 0 2px rgba(61,123,255,.3),0 8px 32px rgba(61,123,255,.2);
+}
+.plan-card.pro-selected{
+  border-color:rgba(251,191,36,.7);
+  background:linear-gradient(135deg,rgba(251,191,36,.12),rgba(245,158,11,.08));
+  box-shadow:0 0 0 2px rgba(251,191,36,.3),0 8px 32px rgba(251,191,36,.15);
+}
+
+/* toggle switch */
+.toggle{position:relative;width:44px;height:24px;border-radius:12px;background:rgba(255,255,255,.15);transition:background .25s;cursor:pointer;flex-shrink:0}
+.toggle.on{background:linear-gradient(135deg,#3d7bff,#8b5cf6)}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.4,0,.2,1)}
+.toggle.on::after{transform:translateX(20px)}
+
+/* floating orbs */
+.orb{position:fixed;border-radius:50%;filter:blur(60px);pointer-events:none;z-index:-1;opacity:.5}
+.orb-1{width:400px;height:400px;background:rgba(61,123,255,.3);top:-100px;left:-100px;animation:orbFloat 15s ease-in-out infinite}
+.orb-2{width:350px;height:350px;background:rgba(139,92,246,.25);bottom:-80px;right:-80px;animation:orbFloat 18s ease-in-out infinite reverse}
+.orb-3{width:300px;height:300px;background:rgba(6,182,212,.2);top:50%;left:50%;animation:orbFloat 20s ease-in-out infinite 2s}
+@keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-20px) scale(1.1)}66%{transform:translate(-20px,30px) scale(.95)}}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
 
 <div id="app" class="h-full flex"></div>
 <div id="modal-root"></div>
-<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 glass rounded-xl px-4 py-2 text-sm hidden z-[100]"></div>
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 glass-strong rounded-2xl px-5 py-3 text-sm hidden z-[100] transition-all duration-300"></div>
 
 <script>
 /* ============================================================
-   Blue AI – lokale KI-Oberfläche (Ollama / OpenAI-kompatibel lokal)
-   Keine externen KI-APIs. Alle Daten bleiben im Browser (localStorage).
+   Blue AI – Lokale KI-Oberfläche mit Plänen & Liquid Glass
    ============================================================ */
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -65,11 +277,28 @@ const store = {
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.add('hidden'), 3200); }
 const icons = () => window.lucide && lucide.createIcons();
 
-/* ---------- Modelle & Standardwerte ---------- */
+/* ---------- Modelle & Pläne ---------- */
 const MODELS = {
-  'blue-1.0':   { name: 'Blue AI 1.0',     desc: 'Schnell und ressourcenschonend', tag: 'blue-ai:1.0' },
-  'blue-1.1pro':{ name: 'Blue AI 1.1 Pro', desc: 'Mehr Kontext, präzisere Antworten', tag: 'blue-ai:1.1-pro' }
+  'blue-1.0':   { name: 'Blue AI 1.0',      desc: 'Schnell und ressourcenschonend',       tag: 'blue-ai:1.0',       pro: false, plan: 'free' },
+  'blue-1.1pro':{ name: 'Blue AI 1.1 Pro',   desc: 'Mehr Kontext, präzisere Antworten',    tag: 'blue-ai:1.1-pro',   pro: true,  plan: 'pro' },
+  'blue-2.0':   { name: 'Blue AI 2.0',      desc: 'Neueste Generation, ausgewogen',       tag: 'blue-ai:2.0',       pro: false, plan: 'free' },
+  'blue-2.0pro':{ name: 'Blue AI 2.0 Pro',  desc: 'Maximale Leistung, tiefstes Verständnis', tag: 'blue-ai:2.0-pro', pro: true,  plan: 'pro' },
+  'blue-2.0ultra':{ name: 'Blue AI 2.0 Ultra', desc: 'Unbegrenzte Power, alles inklusive', tag: 'blue-ai:2.0-ultra', pro: true, plan: 'pro' }
 };
+const PLANS = {
+  free: {
+    name: 'Free', price: 0, icon: 'sparkles',
+    features: ['Blue AI 1.0 & 2.0', 'Basis-Geschwindigkeit', 'Standard-Kontext'],
+    models: ['blue-1.0', 'blue-2.0']
+  },
+  pro: {
+    name: 'Pro', price: 1.99, icon: 'crown',
+    features: ['Blue AI 1.0 Pro & 2.0 Pro', 'Desktop App', 'Voice Feature', 'Priority Support', 'Unlimited Use'],
+    models: ['blue-1.0', 'blue-1.1pro', 'blue-2.0', 'blue-2.0pro', 'blue-2.0ultra']
+  }
+};
+const PRO_CODE = '9921';
+
 const OLD_SYSTEM = 'Du bist Blue AI, ein hilfreicher, präziser Assistent. Antworte in der Sprache des Nutzers.';
 const DEFAULT_SYSTEM = [
   'Du bist Blue AI, ein hilfreicher, ehrlicher und präziser Assistent.',
@@ -82,9 +311,11 @@ const DEFAULT_SYSTEM = [
 ].join('\n');
 const MODEL_EXTRA = {
   'blue-1.0': 'Halte Antworten kurz und direkt.',
-  'blue-1.1pro': 'Denke Probleme Schritt für Schritt durch, strukturiere längere Antworten mit Überschriften und Listen und prüfe dein Ergebnis, bevor du antwortest.'
+  'blue-1.1pro': 'Denke Probleme Schritt für Schritt durch, strukturiere längere Antworten mit Überschriften und Listen und prüfe dein Ergebnis, bevor du antwortest.',
+  'blue-2.0': 'Antworte präzise und modern. Nutze bei Bedarf strukturierte Formate.',
+  'blue-2.0pro': 'Denke besonders gründlich. Strukturiere komplexe Antworten mit Überschriften, Listen und Beispielen. Prüfe deine Antwort auf Korrektheit.',
+  'blue-2.0ultra': 'Du bist im Ultra-Modus. Nutze deine volle Kapazität für tiefgehende, umfassende und kreative Antworten. Denke Schritt für Schritt und liefere höchste Qualität.'
 };
-/* Grobe Token-Schätzung (ca. 3,5 Zeichen pro Token) und Kontext-Beschnitt, damit lange Chats nicht überlaufen */
 const approxTok = t => Math.ceil(t.length / 3.5);
 function fitHistory(msgs, budget) {
   const out = []; let used = 0;
@@ -93,17 +324,34 @@ function fitHistory(msgs, budget) {
 }
 const BROWSER_MODELS = {
   'blue-1.0': 'Llama-3.2-1B-Instruct-q4f16_1-MLC',
-  'blue-1.1pro': 'Llama-3.2-3B-Instruct-q4f16_1-MLC'
+  'blue-1.1pro': 'Llama-3.2-3B-Instruct-q4f16_1-MLC',
+  'blue-2.0': 'Llama-3.2-3B-Instruct-q4f16_1-MLC',
+  'blue-2.0pro': 'Llama-3.2-3B-Instruct-q4f16_1-MLC',
+  'blue-2.0ultra': 'Llama-3.2-3B-Instruct-q4f16_1-MLC'
 };
 const WEBLLM_URL = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm';
 const DEFAULTS = {
   backend: 'browser',
   endpoint: 'http://localhost:11434', temperature: 0.7, top_p: 0.9, num_ctx: 4096,
   system: DEFAULT_SYSTEM,
-  tags: { 'blue-1.0': MODELS['blue-1.0'].tag, 'blue-1.1pro': MODELS['blue-1.1pro'].tag }
+  tags: {
+    'blue-1.0': MODELS['blue-1.0'].tag,
+    'blue-1.1pro': MODELS['blue-1.1pro'].tag,
+    'blue-2.0': MODELS['blue-2.0'].tag,
+    'blue-2.0pro': MODELS['blue-2.0pro'].tag,
+    'blue-2.0ultra': MODELS['blue-2.0ultra'].tag
+  },
+  voiceEnabled: false,
+  desktopMode: false,
+  streamSpeed: 'normal',
+  theme: 'dark',
+  fontSize: 16,
+  showTimestamps: false,
+  autoTitle: true,
+  soundEffects: false
 };
 
-/* ---------- Auth (nur clientseitig, siehe Hinweis im Register-Dialog) ---------- */
+/* ---------- Auth mit Plan ---------- */
 async function hash(pw, salt) {
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(salt), iterations: 150000, hash: 'SHA-256' }, k, 256);
@@ -112,13 +360,13 @@ async function hash(pw, salt) {
 const Auth = {
   users: () => store.get('blue_users', {}),
   session: () => store.get('blue_session', null),
-  async register(name, email, pw) {
+  async register(name, email, pw, plan) {
     const users = this.users(); email = email.trim().toLowerCase();
     if (!name.trim() || !/^\S+@\S+\.\S+$/.test(email)) throw new Error('Bitte gültigen Namen und E-Mail eingeben.');
     if (pw.length < 8) throw new Error('Das Passwort braucht mindestens 8 Zeichen.');
     if (users[email]) throw new Error('Für diese E-Mail existiert bereits ein Konto.');
     const salt = uid();
-    users[email] = { id: uid(), name: name.trim(), email, salt, hash: await hash(pw, salt), created: Date.now() };
+    users[email] = { id: uid(), name: name.trim(), email, salt, hash: await hash(pw, salt), created: Date.now(), plan: plan || 'free' };
     store.set('blue_users', users); store.set('blue_session', { email });
   },
   async login(email, pw) {
@@ -129,21 +377,28 @@ const Auth = {
   logout() { localStorage.removeItem('blue_session'); },
   current() { const s = this.session(); return s ? this.users()[s.email] || null : null; },
   update(patch) { const u = this.current(); const users = this.users(); users[u.email] = { ...u, ...patch }; store.set('blue_users', users); },
+  upgradeToPro() {
+    const u = this.current(); if (!u) return;
+    const users = this.users(); users[u.email] = { ...u, plan: 'pro' };
+    store.set('blue_users', users);
+  },
   remove() { const u = this.current(); const users = this.users(); delete users[u.email]; store.set('blue_users', users); localStorage.removeItem('blue_data_' + u.id); this.logout(); }
 };
 
-/* ---------- Zustand pro Nutzer ---------- */
-const S = { user: null, data: null, view: 'chat', busy: false, ctrl: null, sidebar: false };
+/* ---------- Zustand ---------- */
+const S = { user: null, data: null, view: 'chat', busy: false, ctrl: null, sidebar: false, showPlans: false, voiceActive: false, showVoice: false };
 function loadData() {
-  S.data = store.get('blue_data_' + S.user.id, null) || { chats: [], active: null, model: 'blue-1.1pro', settings: structuredClone(DEFAULTS) };
+  S.data = store.get('blue_data_' + S.user.id, null) || { chats: [], active: null, model: 'blue-2.0', settings: structuredClone(DEFAULTS) };
   if (S.data.settings && !S.data.settings.customSystem) S.data.settings.system = DEFAULT_SYSTEM;
   S.data.settings = { ...structuredClone(DEFAULTS), ...S.data.settings, tags: { ...DEFAULTS.tags, ...(S.data.settings.tags || {}) } };
 }
 const save = () => store.set('blue_data_' + S.user.id, S.data);
 const chat = () => S.data.chats.find(c => c.id === S.data.active);
 function newChat() { const c = { id: uid(), title: 'Neuer Chat', messages: [], created: Date.now() }; S.data.chats.unshift(c); S.data.active = c.id; S.view = 'chat'; save(); render(); }
+const isPro = () => S.user && S.user.plan === 'pro';
+const canUseModel = id => isPro() || !MODELS[id].pro;
 
-/* ---------- Backend 1: Modell direkt im Browser (WebLLM, WebGPU) ---------- */
+/* ---------- Backend ---------- */
 async function getEngine(modelId, onStatus) {
   if (!navigator.gpu) throw new Error('Dieser Browser unterstützt WebGPU nicht.');
   if (location.protocol === 'file:') throw new Error('Per Doppelklick (file://) kann der Browser das Modell nicht zwischenspeichern.');
@@ -161,8 +416,6 @@ async function streamBrowser(reply, msgs, st) {
   const stream = await engine.chat.completions.create({ messages: msgs, stream: true, temperature: +st.temperature, top_p: +st.top_p });
   for await (const ch of stream) { const d = ch.choices[0]?.delta?.content; if (d) { reply.content += d; renderMessages(true); } }
 }
-
-/* ---------- Backend 2: Ollama /api/chat (NDJSON-Stream) ---------- */
 async function streamOllama(reply, msgs, st) {
   const res = await fetch(st.endpoint.replace(/\/$/, '') + '/api/chat', {
     method: 'POST', signal: S.ctrl.signal, headers: { 'Content-Type': 'application/json' },
@@ -177,13 +430,14 @@ async function streamOllama(reply, msgs, st) {
   }
 }
 
-/* ---------- Chat-Steuerung (Ollama /api/chat, NDJSON-Stream) ---------- */
+/* ---------- Chat-Steuerung ---------- */
 async function send(text) {
   text = text.trim(); if (!text || S.busy) return;
+  if (!canUseModel(S.data.model)) { openPlansModal(); return; }
   if (!chat()) newChat();
   const c = chat(), st = S.data.settings;
   c.messages.push({ role: 'user', content: text });
-  if (c.messages.length === 1) c.title = text.slice(0, 48);
+  if (c.messages.length === 1 && st.autoTitle) c.title = text.slice(0, 48);
   const reply = { role: 'assistant', content: '', model: S.data.model };
   c.messages.push(reply); S.busy = true; S.ctrl = new AbortController(); save(); renderMessages();
   const sys = st.system + '\n\n' + MODEL_EXTRA[S.data.model];
@@ -209,35 +463,72 @@ function regen() {
   while (c.messages.length && c.messages.at(-1).role === 'assistant') c.messages.pop();
   const last = c.messages.pop(); if (last) send(last.content);
 }
+
 /* ---------- Rendering ---------- */
 function render() {
   if (!S.user) return renderAuth();
-  const u = S.user, mdl = MODELS[S.data.model];
+  const u = S.user, mdl = MODELS[S.data.model], pro = isPro();
   $('#app').innerHTML = `
-  <aside id="side" class="glass fixed md:static inset-y-0 left-0 z-40 w-72 max-w-[85vw] flex flex-col p-3 gap-2 transition-transform ${S.sidebar ? '' : '-translate-x-full md:translate-x-0'}">
+  <aside id="side" class="glass fixed md:static inset-y-0 left-0 z-40 w-72 max-w-[85vw] flex flex-col p-3 gap-1 transition-transform duration-300 ease-out ${S.sidebar ? '' : '-translate-x-full md:translate-x-0'}">
     <div class="flex items-center gap-2 px-2 py-2">
-      <span class="font-semibold text-lg">Blue AI</span>
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 grid place-items-center shadow-lg shadow-blue-500/30">
+        <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+      </div>
+      <span class="font-bold text-lg gradient-text">Blue AI</span>
     </div>
-    <button id="new" class="ghost rounded-lg px-3 py-2.5 flex items-center gap-2 text-sm"><i data-lucide="square-pen" class="w-4 h-4"></i>Neuer Chat</button>
+    <button id="new" class="ghost rounded-xl px-3 py-2.5 flex items-center gap-2 text-sm w-full">
+      <i data-lucide="square-pen" class="w-4 h-4"></i>Neuer Chat
+    </button>
+    <div class="flex-1"></div>
     <div class="text-xs text-[color:var(--mute)] px-2 pt-2">Verlauf</div>
-    <div id="hist" class="flex-1 overflow-y-auto space-y-1"></div>
+    <div id="hist" class="flex-1 overflow-y-auto space-y-1 min-h-0"></div>
+    ${pro ? `<button id="voiceBtn" class="ghost rounded-xl px-3 py-2.5 flex items-center gap-2 text-sm ${S.voiceActive?'text-blue-400':''}">
+      <i data-lucide="mic" class="w-4 h-4 ${S.voiceActive?'voice-pulse':''}"></i>Voice ${S.voiceActive?'aktiv':'Feature'}
+    </button>` : ''}
     <button id="acc" class="ghost rounded-xl p-2 flex items-center gap-3 text-left">
-      <div class="w-8 h-8 rounded-full bg-[#3d7bff] text-white grid place-items-center text-sm font-semibold">${esc(u.name[0].toUpperCase())}</div>
-      <div class="min-w-0"><div class="truncate text-sm font-semibold">${esc(u.name)}</div><div class="truncate text-xs text-[color:var(--mute)]">${esc(u.email)}</div></div>
+      <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-violet-600 text-white grid place-items-center text-sm font-semibold shadow-lg shadow-blue-500/30">${esc(u.name[0].toUpperCase())}</div>
+      <div class="min-w-0 flex-1">
+        <div class="truncate text-sm font-semibold">${esc(u.name)}</div>
+        <div class="flex items-center gap-1.5 mt-0.5">
+          <span class="plan-badge ${pro?'plan-pro':'plan-free'}">${pro?'Pro':'Free'}</span>
+          ${!pro?'<span class="text-[10px] text-amber-400/80">Upgrade</span>':''}
+        </div>
+      </div>
     </button>
   </aside>
-  <div id="scrim" class="fixed inset-0 bg-black/50 z-30 ${S.sidebar?'':'hidden'} md:hidden"></div>
+  <div id="scrim" class="fixed inset-0 bg-black/50 z-30 ${S.sidebar?'':'hidden'} md:hidden backdrop-blur-sm"></div>
   <main class="flex-1 min-w-0 flex flex-col">
     <header class="flex items-center gap-2 p-2 md:px-4">
-      <button id="menu" class="md:hidden ghost p-2 rounded-lg" aria-label="Menü"><i data-lucide="menu" class="w-5 h-5"></i></button>
+      <button id="menu" class="md:hidden ghost p-2 rounded-xl" aria-label="Menü"><i data-lucide="menu" class="w-5 h-5"></i></button>
       <div class="relative">
-        <button id="modelBtn" class="ghost rounded-lg px-3 py-2 flex items-center gap-2 text-lg font-medium">${esc(mdl.name)}<i data-lucide="chevron-down" class="w-4 h-4"></i></button>
-        <div id="modelMenu" class="hidden absolute top-full mt-2 left-0 glow border border-[color:var(--line)] bg-[#2f2f2f] rounded-xl p-1 w-72 z-30">
-          ${Object.entries(MODELS).map(([k, m]) => `<button data-model="${k}" class="ghost w-full text-left rounded-lg p-3 ${k===S.data.model?'bg-white/10':''}"><div class="font-semibold text-sm">${m.name}</div><div class="text-xs text-[color:var(--mute)]">${m.desc} · <span class="mono">${S.data.settings.backend === 'ollama' ? esc(S.data.settings.tags[k]) : 'direkt im Browser'}</span></div></button>`).join('')}
+        <button id="modelBtn" class="ghost rounded-xl px-3 py-2 flex items-center gap-2 text-base font-semibold">
+          <span class="gradient-text">${esc(mdl.name)}</span>
+          ${mdl.pro && !pro ? '<span class="plan-badge plan-pro ml-1">Pro</span>' : ''}
+          <i data-lucide="chevron-down" class="w-4 h-4 text-[color:var(--mute)]"></i>
+        </button>
+        <div id="modelMenu" class="hidden absolute top-full mt-2 left-0 liquid-card p-1.5 w-80 z-30 shadow-2xl">
+          <div class="text-xs text-[color:var(--mute)] px-3 py-1.5 font-medium">Modelle</div>
+          ${Object.entries(MODELS).map(([k, m]) => {
+            const allowed = canUseModel(k);
+            return `<button data-model="${k}" class="ghost w-full text-left rounded-xl p-3 ${k===S.data.model?'bg-white/10':''} ${!allowed?'opacity-60':''}">
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-sm">${m.name}</span>
+                ${m.pro ? '<span class="plan-badge plan-pro">Pro</span>' : ''}
+                ${!allowed ? '<i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400 ml-auto"></i>' : ''}
+                ${k===S.data.model && allowed ? '<i data-lucide="check" class="w-4 h-4 text-blue-400 ml-auto"></i>' : ''}
+              </div>
+              <div class="text-xs text-[color:var(--mute)] mt-1">${m.desc}</div>
+            </button>`;
+          }).join('')}
+          ${!pro ? `<div class="border-t border-white/10 mt-1 pt-1 px-3 py-2">
+            <button id="upgradeFromMenu" class="w-full text-xs text-amber-400 hover:text-amber-300 transition-colors flex items-center justify-center gap-1 py-1">
+              <i data-lucide="crown" class="w-3.5 h-3.5"></i>Pro freischalten – 1,99 €
+            </button>
+          </div>` : ''}
         </div>
       </div>
       <div class="flex-1"></div>
-      <button id="cfg" class="ghost p-2 rounded-lg" aria-label="Modell-Einstellungen"><i data-lucide="sliders-horizontal" class="w-5 h-5"></i></button>
+      <button id="cfg" class="ghost p-2 rounded-xl" aria-label="Einstellungen"><i data-lucide="sliders-horizontal" class="w-5 h-5"></i></button>
     </header>
     <section id="body" class="flex-1 overflow-y-auto"></section>
     <footer id="foot" class="px-3 pb-4 pt-1"></footer>
@@ -247,25 +538,35 @@ function render() {
 
 function renderHistory() {
   $('#hist').innerHTML = S.data.chats.length ? S.data.chats.map(c => `
-    <div class="group flex items-center rounded-lg ${c.id===S.data.active&&S.view==='chat'?'bg-white/10':''} ghost">
+    <div class="group flex items-center rounded-xl ${c.id===S.data.active&&S.view==='chat'?'bg-white/10':''} ghost">
       <button data-chat="${c.id}" class="flex-1 min-w-0 text-left text-sm px-3 py-2 truncate">${esc(c.title)}</button>
-      <button data-del="${c.id}" class="p-2 opacity-60 hover:opacity-100" aria-label="Chat löschen"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-    </div>`).join('') : '<div class="text-xs text-[color:var(--mute)] px-2">Noch keine Chats. Stelle unten deine erste Frage.</div>';
+      <button data-del="${c.id}" class="p-2 opacity-0 group-hover:opacity-60 hover:!opacity-100 transition-opacity" aria-label="Chat löschen"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+    </div>`).join('') : '<div class="text-xs text-[color:var(--mute)] px-2 py-4 text-center">Noch keine Chats.<br>Stelle unten deine erste Frage.</div>';
   icons();
 }
 
 function renderBody() {
   const b = $('#body'), f = $('#foot');
-  f.innerHTML = `<div class="max-w-3xl mx-auto glass rounded-[26px] pl-4 pr-2 py-1.5 flex items-end gap-2">
-    <textarea id="inp" rows="1" placeholder="Frag Blue AI etwas" class="bare resize-none max-h-48"></textarea>
-    <button id="sendBtn" class="btn rounded-full p-2 shrink-0 mb-1" aria-label="Senden"></button></div>
-    <p class="text-center text-xs text-[color:var(--mute)] mt-2 px-2">${S.data.settings.backend === 'ollama' ? 'Läuft lokal über ' + esc(S.data.settings.endpoint) : 'Läuft komplett in deinem Browser'}. Prüfe wichtige Antworten selbst.</p>`;
+  const pro = isPro();
+  f.innerHTML = `<div class="max-w-3xl mx-auto">
+    <div class="liquid-card rounded-[28px] pl-4 pr-2 py-2 flex items-end gap-2 shadow-2xl">
+      <textarea id="inp" rows="1" placeholder="Frag Blue AI etwas…" class="bare resize-none max-h-48 flex-1"></textarea>
+      ${pro ? `<button id="voiceInput" class="ghost rounded-full p-2.5 shrink-0 mb-0.5 text-[color:var(--mute)] hover:text-blue-400" aria-label="Spracheingabe"><i data-lucide="mic" class="w-5 h-5"></i></button>` : ''}
+      <button id="sendBtn" class="btn rounded-full p-2.5 shrink-0 mb-0.5" aria-label="Senden"></button>
+    </div>
+    <p class="text-center text-xs text-[color:var(--mute)] mt-2.5 px-2">
+      ${S.data.settings.backend === 'ollama' ? 'Läuft lokal über ' + esc(S.data.settings.endpoint) : 'Läuft komplett in deinem Browser'}
+      · Prüfe wichtige Antworten selbst.
+    </p>
+  </div>`;
   b.innerHTML = '<div id="msgs" class="max-w-3xl mx-auto px-4 py-6 space-y-7"></div>';
   const inp = $('#inp');
   inp.addEventListener('input', () => { inp.style.height = 'auto'; inp.style.height = inp.scrollHeight + 'px'; });
   inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } });
   $('#sendBtn').onclick = () => S.busy ? S.ctrl?.abort() : go();
   function go() { const v = inp.value; inp.value = ''; inp.style.height = 'auto'; send(v); updateSend(); }
+  const voiceInp = $('#voiceInput');
+  if (voiceInp) voiceInp.onclick = startVoiceInput;
   renderMessages(); updateSend();
 }
 function updateSend() { const b = $('#sendBtn'); if (b) { b.innerHTML = `<i data-lucide="${S.busy ? 'square' : 'arrow-up'}" class="w-5 h-5"></i>`; b.setAttribute('aria-label', S.busy ? 'Stopp' : 'Senden'); icons(); } }
@@ -280,14 +581,58 @@ function renderMessages(keepScroll) {
   const box = $('#msgs'); if (!box) return; const c = chat(), body = $('#body');
   const atBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 120;
   if (!c || !c.messages.length) {
-    box.innerHTML = `<div class="text-center pt-[22vh]"><h1 class="text-3xl font-medium">Wie kann ich dir helfen, ${esc(S.user.name.split(' ')[0])}?</h1></div>`; icons(); return;
+    box.innerHTML = `<div class="text-center pt-[18vh]">
+      <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500/30 to-violet-600/30 grid place-items-center mx-auto mb-6 border border-white/10">
+        <i data-lucide="sparkles" class="w-8 h-8 text-blue-400"></i>
+      </div>
+      <h1 class="text-3xl font-bold gradient-text mb-2">Wie kann ich dir helfen?</h1>
+      <p class="text-sm text-[color:var(--mute)]">Wähle oben ein Modell und stelle deine erste Frage.</p>
+    </div>`; icons(); return;
   }
-  box.innerHTML = c.messages.map((m, i) => m.role === 'user'
-    ? `<div class="flex justify-end"><div class="bg-[#2f2f2f] rounded-3xl px-5 py-2.5 max-w-[80%] whitespace-pre-wrap leading-relaxed">${esc(m.content)}</div></div>`
-    : `<div><div class="md ${m.error ? 'text-red-300' : ''}">${m.content ? md(m.content) : '<span class="dot">●</span><span class="dot">●</span><span class="dot">●</span>'}</div>${m.content && !m.error && !(S.busy && i === c.messages.length - 1) ? `<div class="flex gap-1 mt-1 text-[color:var(--mute)]">
-        <button data-act="copy" data-i="${i}" class="ghost p-1.5 rounded-lg" aria-label="Kopieren"><i data-lucide="copy" class="w-4 h-4"></i></button>
-        ${i === c.messages.length - 1 ? '<button data-act="regen" class="ghost p-1.5 rounded-lg" aria-label="Neu generieren"><i data-lucide="refresh-cw" class="w-4 h-4"></i></button>' : ''}</div>` : ''}</div>`).join('');
+  box.innerHTML = c.messages.map((m, i) => {
+    if (m.role === 'user') {
+      return `<div class="flex justify-end">
+        <div class="msg-user rounded-3xl px-5 py-2.5 max-w-[80%] whitespace-pre-wrap leading-relaxed text-sm">${esc(m.content)}</div>
+      </div>`;
+    }
+    return `<div class="msg-ai md ${m.error ? 'text-red-300' : ''}">
+      <div class="flex items-center gap-2 mb-2 pb-2 border-b border-white/5">
+        <div class="w-6 h-6 rounded-lg bg-gradient-to-br from-blue-500 to-violet-600 grid place-items-center">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-white"></i>
+        </div>
+        <span class="text-xs font-semibold text-[color:var(--mute)]">${MODELS[m.model]?.name || 'Blue AI'}</span>
+      </div>
+      <div class="${m.error ? 'text-red-300' : ''}">${m.content ? md(m.content) : '<span class="dot">●</span><span class="dot">●</span><span class="dot">●</span>'}</div>
+      ${m.content && !m.error && !(S.busy && i === c.messages.length - 1) ? `<div class="flex gap-1 mt-2 pt-2 border-t border-white/5">
+        <button data-act="copy" data-i="${i}" class="ghost p-1.5 rounded-lg text-[color:var(--mute)] hover:text-white" aria-label="Kopieren"><i data-lucide="copy" class="w-4 h-4"></i></button>
+        ${i === c.messages.length - 1 ? '<button data-act="regen" class="ghost p-1.5 rounded-lg text-[color:var(--mute)] hover:text-white" aria-label="Neu generieren"><i data-lucide="refresh-cw" class="w-4 h-4"></i></button>' : ''}
+      </div>` : ''}
+    </div>`;
+  }).join('');
   icons(); if (atBottom || !keepScroll) body.scrollTop = body.scrollHeight;
+}
+
+/* ---------- Voice Input (Pro feature) ---------- */
+let recognition = null;
+function startVoiceInput() {
+  if (!isPro()) { openPlansModal(); return; }
+  if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+    toast('Spracherkennung wird in diesem Browser nicht unterstützt.');
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!recognition) {
+    recognition = new SR();
+    recognition.lang = 'de-DE';
+    recognition.interimResults = false;
+    recognition.onresult = e => {
+      const text = e.results[0][0].transcript;
+      const inp = $('#inp');
+      if (inp) { inp.value = (inp.value + ' ' + text).trim(); inp.dispatchEvent(new Event('input')); }
+    };
+    recognition.onerror = () => toast('Spracherkennung fehlgeschlagen.');
+  }
+  try { recognition.start(); toast('🎤 Spracherkennung aktiv…'); } catch { toast('Spracherkennung läuft bereits.'); }
 }
 
 /* ---------- Bindings ---------- */
@@ -296,17 +641,33 @@ function bindShell() {
   $('#menu').onclick = () => { S.sidebar = true; render(); };
   $('#scrim').onclick = () => { S.sidebar = false; render(); };
   $('#modelBtn').onclick = e => { e.stopPropagation(); $('#modelMenu').classList.toggle('hidden'); };
-  document.querySelectorAll('[data-model]').forEach(x => x.onclick = () => { S.data.model = x.dataset.model; save(); render(); });
-  $('#cfg').onclick = openSettings; $('#acc').onclick = openAccount;
+  document.querySelectorAll('[data-model]').forEach(x => x.onclick = () => {
+    const id = x.dataset.model;
+    if (!canUseModel(id)) { openPlansModal(); return; }
+    S.data.model = id; save(); render();
+  });
+  $('#cfg').onclick = openSettings;
+  $('#acc').onclick = openAccount;
+  const up = $('#upgradeFromMenu'); if (up) up.onclick = e => { e.stopPropagation(); openPlansModal(); };
+  const voiceBtn = $('#voiceBtn'); if (voiceBtn) voiceBtn.onclick = toggleVoice;
   $('#hist').onclick = e => {
     const o = e.target.closest('[data-chat]'), d = e.target.closest('[data-del]');
     if (o) { S.data.active = o.dataset.chat; S.view = 'chat'; S.sidebar = false; save(); render(); }
-    if (d) { S.data.chats = S.data.chats.filter(c => c.id !== d.dataset.del); if (S.data.active === d.dataset.del) S.data.active = S.data.chats[0]?.id || null; save(); render(); }
+    if (d) { e.stopPropagation(); S.data.chats = S.data.chats.filter(c => c.id !== d.dataset.del); if (S.data.active === d.dataset.del) S.data.active = S.data.chats[0]?.id || null; save(); render(); }
   };
+}
+function toggleVoice() {
+  if (!isPro()) { openPlansModal(); return; }
+  S.voiceActive = !S.voiceActive;
+  if (S.voiceActive) toast('🎤 Voice-Feature aktiviert'); else toast('🎤 Voice-Feature deaktiviert');
+  render();
 }
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]');
-  if (a) { if (a.dataset.act === 'regen') regen(); else navigator.clipboard.writeText(chat().messages[+a.dataset.i].content).then(() => toast('Kopiert.')).catch(() => toast('Kopieren nicht möglich.')); }
+  if (a) {
+    if (a.dataset.act === 'regen') regen();
+    else navigator.clipboard.writeText(chat().messages[+a.dataset.i].content).then(() => toast('Kopiert.')).catch(() => toast('Kopieren nicht möglich.'));
+  }
   if (!e.target.closest('#modelBtn')) $('#modelMenu')?.classList.add('hidden');
   const c = e.target.closest('[data-copy]');
   if (c) { const t = c.parentElement.querySelector('code').innerText; navigator.clipboard.writeText(t).then(() => { c.textContent = 'Kopiert'; setTimeout(() => c.textContent = 'Kopieren', 1400); }).catch(() => toast('Kopieren nicht möglich.')); }
@@ -314,82 +675,264 @@ document.addEventListener('click', e => {
 
 /* ---------- Modale ---------- */
 function modal(html, wide) {
-  $('#modal-root').innerHTML = `<div class="fixed inset-0 z-50 bg-black/65 grid place-items-center p-4" id="mbg"><div class="glow rounded-2xl p-6 w-full border border-[color:var(--line)] bg-[#2f2f2f] ${wide ? 'max-w-xl' : 'max-w-md'} max-h-[92vh] overflow-y-auto" role="dialog" aria-modal="true">${html}</div></div>`;
+  $('#modal-root').innerHTML = `<div class="modal-backdrop" id="mbg"><div class="modal-card p-6 w-full ${wide ? 'max-w-2xl' : 'max-w-md'} max-h-[92vh] overflow-y-auto" role="dialog" aria-modal="true">${html}</div></div>`;
   $('#mbg').onclick = e => { if (e.target.id === 'mbg' && S.user) closeModal(); };
   icons();
 }
 const closeModal = () => $('#modal-root').innerHTML = '';
 
+/* ---------- Plans Modal ---------- */
+function openPlansModal() {
+  if (!S.user) return;
+  const pro = isPro();
+  modal(`
+    <div class="flex items-center justify-between mb-5">
+      <h2 class="text-xl font-bold gradient-text">Pläne</h2>
+      <button id="x" class="ghost p-2 rounded-xl" aria-label="Schließen"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="plan-card ${!pro?'selected':''}" id="planFree">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-xl bg-white/10 grid place-items-center"><i data-lucide="sparkles" class="w-5 h-5 text-gray-300"></i></div>
+          <div><div class="font-bold text-lg">Free</div><div class="text-sm text-[color:var(--mute)]">0,00 €</div></div>
+        </div>
+        <ul class="space-y-2 text-sm text-[color:var(--mute)]">
+          ${PLANS.free.features.map(f => `<li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-green-400"></i>${f}</li>`).join('')}
+        </ul>
+        ${!pro ? '<div class="mt-3 text-center text-xs text-blue-400 font-medium">Aktueller Plan</div>' : ''}
+      </div>
+      <div class="plan-card ${pro?'pro-selected':''}" id="planPro">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400/30 to-orange-500/30 grid place-items-center"><i data-lucide="crown" class="w-5 h-5 text-amber-400"></i></div>
+          <div><div class="font-bold text-lg text-amber-400">Pro</div><div class="text-sm text-[color:var(--mute)]">1,99 € <span class="text-xs">/ Monat</span></div></div>
+        </div>
+        <ul class="space-y-2 text-sm text-[color:var(--mute)]">
+          ${PLANS.pro.features.map(f => `<li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-amber-400"></i>${f}</li>`).join('')}
+        </ul>
+        ${pro ? '<div class="mt-3 text-center text-xs text-amber-400 font-medium">Aktueller Plan</div>' : `
+        <button id="buyPro" class="btn w-full mt-4 rounded-xl py-2.5 font-semibold text-sm flex items-center justify-center gap-2">
+          <i data-lucide="crown" class="w-4 h-4"></i>Jetzt kaufen
+        </button>`}
+      </div>
+    </div>
+    ${!pro ? `<div class="mt-4 p-3 rounded-xl bg-white/5 border border-white/10">
+      <label class="block text-sm font-medium mb-2">Aktionscode eingeben</label>
+      <div class="flex gap-2">
+        <input id="promoCode" placeholder="Code eingeben…" class="flex-1 mono text-center tracking-widest">
+        <button id="redeemCode" class="btn rounded-xl px-4 py-2 text-sm font-semibold">Einlösen</button>
+      </div>
+      <p class="text-xs text-[color:var(--mute)] mt-2">Mit dem Code „9921“ schaltest du Pro kostenlos frei.</p>
+      <div id="promoErr" class="text-xs text-red-300 mt-2 min-h-[1rem]"></div>
+    </div>` : ''}
+  `, true);
+  $('#x').onclick = closeModal;
+  const buy = $('#buyPro');
+  if (buy) buy.onclick = () => {
+    // Simulate purchase flow - ask for code
+    const code = prompt('Gib den Aktionscode ein (Tipp: 9921):');
+    if (code === PRO_CODE) {
+      Auth.upgradeToPro(); S.user = Auth.current();
+      closeModal(); render(); toast('🎉 Pro erfolgreich freigeschaltet!');
+    } else {
+      toast('Ungültiger Code. Versuche es mit „9921“.');
+    }
+  };
+  const redeem = $('#redeemCode');
+  if (redeem) redeem.onclick = () => {
+    const code = $('#promoCode').value.trim();
+    if (code === PRO_CODE) {
+      Auth.upgradeToPro(); S.user = Auth.current();
+      closeModal(); render(); toast('🎉 Pro erfolgreich freigeschaltet!');
+    } else {
+      $('#promoErr').textContent = 'Ungültiger Code. Versuche es mit „9921“.';
+    }
+  };
+  const pc = $('#promoCode');
+  if (pc) pc.addEventListener('keydown', e => { if (e.key === 'Enter') $('#redeemCode')?.click(); });
+}
+
+/* ---------- Auth ---------- */
 function renderAuth() {
-  $('#app').innerHTML = ''; let mode = 'login';
+  $('#app').innerHTML = ''; let mode = 'login'; let selectedPlan = 'free';
   const draw = () => {
-    modal(`<div class="text-center mb-6"><h2 class="text-2xl font-semibold">${mode === 'login' ? 'Bei Blue AI anmelden' : 'Blue AI-Konto erstellen'}</h2></div>
+    modal(`
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-violet-600 grid place-items-center mx-auto mb-4 shadow-lg shadow-blue-500/30">
+          <i data-lucide="sparkles" class="w-7 h-7 text-white"></i>
+        </div>
+        <h2 class="text-2xl font-bold gradient-text">${mode === 'login' ? 'Willkommen zurück' : 'Konto erstellen'}</h2>
+        <p class="text-sm text-[color:var(--mute)] mt-1">${mode === 'login' ? 'Melde dich an, um fortzufahren.' : 'Wähle einen Plan und starte.'}</p>
+      </div>
       <div class="space-y-3">
         ${mode === 'register' ? '<input id="a-name" placeholder="Name" autocomplete="name">' : ''}
         <input id="a-mail" type="email" placeholder="E-Mail" autocomplete="email">
-        <input id="a-pw" type="password" placeholder="Passwort" autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}">
+        <input id="a-pw" type="password" placeholder="Passwort (mind. 8 Zeichen)" autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}">
+        ${mode === 'register' ? `
+          <div class="pt-1">
+            <div class="text-sm font-medium mb-2">Plan wählen</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button data-plan="free" class="plan-card !p-3 text-left ${selectedPlan==='free'?'selected':''}" id="regFree">
+                <div class="flex items-center gap-2 mb-1">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-gray-300"></i>
+                  <span class="font-semibold text-sm">Free</span>
+                </div>
+                <div class="text-xs text-[color:var(--mute)]">0,00 €</div>
+              </button>
+              <button data-plan="pro" class="plan-card !p-3 text-left ${selectedPlan==='pro'?'pro-selected':''}" id="regPro">
+                <div class="flex items-center gap-2 mb-1">
+                  <i data-lucide="crown" class="w-4 h-4 text-amber-400"></i>
+                  <span class="font-semibold text-sm text-amber-400">Pro</span>
+                </div>
+                <div class="text-xs text-[color:var(--mute)]">1,99 €</div>
+              </button>
+            </div>
+            ${selectedPlan === 'pro' ? '<p class="text-xs text-amber-400/80 mt-2">Pro wird nach Registrierung über einen Code freigeschaltet.</p>' : ''}
+          </div>
+        ` : ''}
         <div id="a-err" class="text-sm text-red-300 min-h-[1.25rem]" role="alert"></div>
         <button id="a-go" class="btn w-full rounded-xl py-3 font-semibold">${mode === 'login' ? 'Anmelden' : 'Konto erstellen'}</button>
-        <button id="a-sw" class="w-full text-sm text-[color:var(--mute)] hover:text-white">${mode === 'login' ? 'Noch kein Konto? Registrieren' : 'Schon registriert? Anmelden'}</button>
+        <button id="a-sw" class="w-full text-sm text-[color:var(--mute)] hover:text-white transition-colors py-1">${mode === 'login' ? 'Noch kein Konto? Registrieren' : 'Schon registriert? Anmelden'}</button>
       </div>
-      <p class="text-xs text-[color:var(--mute)] mt-4 leading-relaxed">Konten und Chats liegen nur in diesem Browser (Passwort mit PBKDF2 gehasht). Das ist ein lokaler Zugang und ersetzt kein Server-Login für mehrere Geräte.</p>`);
+      <p class="text-xs text-[color:var(--mute)] mt-4 leading-relaxed text-center">Konten und Chats liegen nur in diesem Browser.<br>Passwort wird mit PBKDF2 gehasht.</p>
+    `);
+    if (mode === 'register') {
+      const rf = $('#regFree'), rp = $('#regPro');
+      if (rf) rf.onclick = () => { selectedPlan = 'free'; draw(); };
+      if (rp) rp.onclick = () => { selectedPlan = 'pro'; draw(); };
+    }
     $('#a-sw').onclick = () => { mode = mode === 'login' ? 'register' : 'login'; draw(); };
     const go = async () => {
       const btn = $('#a-go'); btn.disabled = true;
       try {
-        if (mode === 'register') await Auth.register($('#a-name').value, $('#a-mail').value, $('#a-pw').value);
+        if (mode === 'register') await Auth.register($('#a-name').value, $('#a-mail').value, $('#a-pw').value, selectedPlan);
         else await Auth.login($('#a-mail').value, $('#a-pw').value);
         boot();
       } catch (e) { $('#a-err').textContent = e.message; btn.disabled = false; }
     };
-    $('#a-go').onclick = go; $('#a-pw').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    $('#a-go').onclick = go;
+    const pw = $('#a-pw'); if (pw) pw.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
   };
   draw();
 }
 
+/* ---------- Settings Modal (erweitert) ---------- */
 function openSettings() {
   const st = S.data.settings;
-  modal(`<div class="flex items-center justify-between mb-4"><h2 class="text-lg font-bold">Modell-Einstellungen</h2><button id="x" class="ghost p-2 rounded-lg" aria-label="Schließen"><i data-lucide="x" class="w-5 h-5"></i></button></div>
-    <div class="space-y-4 text-sm">
-      <label class="block">Modell-Ausführung<select id="s-be" class="mt-1"><option value="browser" ${st.backend!=='ollama'?'selected':''}>Direkt im Browser (kein Setup)</option><option value="ollama" ${st.backend==='ollama'?'selected':''}>Ollama (eigener Rechner/Server)</option></select></label>
-      <label class="block">Ollama-Endpoint<input id="s-ep" value="${esc(st.endpoint)}" class="mt-1 mono"></label>
-      <div class="grid grid-cols-2 gap-3">
-        <label class="block">Tag Blue AI 1.0<input id="s-t1" value="${esc(st.tags['blue-1.0'])}" class="mt-1 mono"></label>
-        <label class="block">Tag Blue AI 1.1 Pro<input id="s-t2" value="${esc(st.tags['blue-1.1pro'])}" class="mt-1 mono"></label>
+  modal(`
+    <div class="flex items-center justify-between mb-5">
+      <h2 class="text-lg font-bold gradient-text">Einstellungen</h2>
+      <button id="x" class="ghost p-2 rounded-xl" aria-label="Schließen"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+    <div class="space-y-4 text-sm max-h-[65vh] overflow-y-auto pr-1">
+      <div class="liquid-card p-4 space-y-3">
+        <h3 class="font-semibold text-xs uppercase tracking-wider text-[color:var(--mute)]">Modell & Backend</h3>
+        <label class="block">Ausführung
+          <select id="s-be" class="mt-1">
+            <option value="browser" ${st.backend!=='ollama'?'selected':''}>Direkt im Browser (kein Setup)</option>
+            <option value="ollama" ${st.backend==='ollama'?'selected':''}>Ollama (eigener Rechner/Server)</option>
+          </select>
+        </label>
+        <label class="block">Ollama-Endpoint <input id="s-ep" value="${esc(st.endpoint)}" class="mt-1 mono"></label>
+        <div class="grid grid-cols-2 gap-2">
+          ${Object.entries(st.tags).map(([k, v]) => `<label class="block text-xs">${MODELS[k]?.name || k}<input data-tag="${k}" value="${esc(v)}" class="mt-0.5 mono text-xs"></label>`).join('')}
+        </div>
       </div>
-      <label class="block">Temperatur: <b id="v-t">${st.temperature}</b><input id="s-temp" type="range" min="0" max="2" step="0.05" value="${st.temperature}" class="!p-0 mt-1"></label>
-      <label class="block">Top-P: <b id="v-p">${st.top_p}</b><input id="s-top" type="range" min="0" max="1" step="0.05" value="${st.top_p}" class="!p-0 mt-1"></label>
-      <label class="block">Kontextlänge (Tokens)<select id="s-ctx" class="mt-1">${[2048, 4096, 8192, 16384].map(n => `<option ${n === +st.num_ctx ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      <label class="block">System-Prompt<textarea id="s-sys" rows="4" class="mt-1">${esc(st.system)}</textarea></label>
-      <div class="flex gap-2"><button id="s-reset" class="ghost rounded-xl px-4 py-2.5 border border-[color:var(--line)]">Zurücksetzen</button><button id="s-save" class="btn flex-1 rounded-xl py-2.5 font-semibold">Speichern</button></div>
-    </div>`, true);
+      <div class="liquid-card p-4 space-y-3">
+        <h3 class="font-semibold text-xs uppercase tracking-wider text-[color:var(--mute)]">Generierung</h3>
+        <label class="block">Temperatur: <b id="v-t">${st.temperature}</b>
+          <input id="s-temp" type="range" min="0" max="2" step="0.05" value="${st.temperature}" class="!p-0 mt-1">
+        </label>
+        <label class="block">Top-P: <b id="v-p">${st.top_p}</b>
+          <input id="s-top" type="range" min="0" max="1" step="0.05" value="${st.top_p}" class="!p-0 mt-1">
+        </label>
+        <label class="block">Kontextlänge (Tokens)
+          <select id="s-ctx" class="mt-1">${[2048, 4096, 8192, 16384].map(n => `<option ${n === +st.num_ctx ? 'selected' : ''}>${n}</option>`).join('')}</select>
+        </label>
+        <label class="block">System-Prompt <textarea id="s-sys" rows="3" class="mt-1">${esc(st.system)}</textarea></label>
+      </div>
+      <div class="liquid-card p-4 space-y-3">
+        <h3 class="font-semibold text-xs uppercase tracking-wider text-[color:var(--mute)]">Darstellung</h3>
+        <div class="flex items-center justify-between"><span>Zeitstempel anzeigen</span><div class="toggle ${st.showTimestamps?'on':''}" data-toggle="showTimestamps"></div></div>
+        <div class="flex items-center justify-between"><span>Auto-Titel für Chats</span><div class="toggle ${st.autoTitle?'on':''}" data-toggle="autoTitle"></div></div>
+        <div class="flex items-center justify-between"><span>Sound-Effekte</span><div class="toggle ${st.soundEffects?'on':''}" data-toggle="soundEffects"></div></div>
+        <label class="block">Schriftgröße: <b id="v-fs">${st.fontSize}px</b>
+          <input id="s-fs" type="range" min="13" max="20" step="1" value="${st.fontSize}" class="!p-0 mt-1">
+        </label>
+      </div>
+      <div class="flex gap-2">
+        <button id="s-reset" class="ghost rounded-xl px-4 py-2.5 border border-white/15 text-sm">Zurücksetzen</button>
+        <button id="s-save" class="btn flex-1 rounded-xl py-2.5 font-semibold text-sm">Speichern</button>
+      </div>
+    </div>
+  `, true);
   $('#x').onclick = closeModal;
   $('#s-temp').oninput = e => $('#v-t').textContent = e.target.value;
   $('#s-top').oninput = e => $('#v-p').textContent = e.target.value;
+  $('#s-fs').oninput = e => { $('#v-fs').textContent = e.target.value + 'px'; document.documentElement.style.fontSize = e.target.value + 'px'; };
+  document.querySelectorAll('[data-toggle]').forEach(t => {
+    t.onclick = () => { t.classList.toggle('on'); };
+  });
   $('#s-reset').onclick = () => { S.data.settings = structuredClone(DEFAULTS); save(); closeModal(); render(); toast('Standardwerte wiederhergestellt.'); };
   $('#s-save').onclick = () => {
-    S.data.settings = { backend: $('#s-be').value, customSystem: $('#s-sys').value !== DEFAULT_SYSTEM, endpoint: $('#s-ep').value.trim() || DEFAULTS.endpoint, temperature: +$('#s-temp').value, top_p: +$('#s-top').value, num_ctx: +$('#s-ctx').value,
-      system: $('#s-sys').value, tags: { 'blue-1.0': $('#s-t1').value.trim() || DEFAULTS.tags['blue-1.0'], 'blue-1.1pro': $('#s-t2').value.trim() || DEFAULTS.tags['blue-1.1pro'] } };
+    const tags = {};
+    document.querySelectorAll('[data-tag]').forEach(inp => { tags[inp.dataset.tag] = inp.value.trim() || DEFAULTS.tags[inp.dataset.tag]; });
+    const getToggle = k => document.querySelector(`[data-toggle="${k}"]`)?.classList.contains('on') || false;
+    S.data.settings = {
+      ...st,
+      backend: $('#s-be').value,
+      customSystem: $('#s-sys').value !== DEFAULT_SYSTEM,
+      endpoint: $('#s-ep').value.trim() || DEFAULTS.endpoint,
+      temperature: +$('#s-temp').value,
+      top_p: +$('#s-top').value,
+      num_ctx: +$('#s-ctx').value,
+      system: $('#s-sys').value,
+      tags,
+      showTimestamps: getToggle('showTimestamps'),
+      autoTitle: getToggle('autoTitle'),
+      soundEffects: getToggle('soundEffects'),
+      fontSize: +$('#s-fs').value
+    };
+    document.documentElement.style.fontSize = S.data.settings.fontSize + 'px';
     save(); closeModal(); render(); toast('Einstellungen gespeichert.');
   };
 }
 
+/* ---------- Account Modal ---------- */
 function openAccount() {
-  const u = S.user;
-  modal(`<div class="flex items-center justify-between mb-4"><h2 class="text-lg font-bold">Konto</h2><button id="x" class="ghost p-2 rounded-lg" aria-label="Schließen"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+  const u = S.user, pro = isPro();
+  modal(`
+    <div class="flex items-center justify-between mb-5">
+      <h2 class="text-lg font-bold gradient-text">Konto</h2>
+      <button id="x" class="ghost p-2 rounded-xl" aria-label="Schließen"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
     <div class="space-y-3 text-sm">
-      <label class="block">Name<input id="ac-name" value="${esc(u.name)}" class="mt-1"></label>
-      <div class="text-[color:var(--mute)]">${esc(u.email)} · seit ${new Date(u.created).toLocaleDateString('de-DE')}</div>
-      <button id="ac-save" class="btn w-full rounded-xl py-2.5 font-semibold">Name speichern</button>
-      <button id="ac-exp" class="ghost w-full rounded-xl py-2.5 border border-[color:var(--line)]">Chats exportieren (JSON)</button>
-      <button id="ac-out" class="ghost w-full rounded-xl py-2.5 border border-[color:var(--line)]">Abmelden</button>
-      <button id="ac-del" class="w-full rounded-xl py-2.5 border border-red-400/40 text-red-300 hover:bg-red-500/10">Konto und alle Chats löschen</button>
-    </div>`);
+      <div class="liquid-card p-4 flex items-center gap-3">
+        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-violet-600 grid place-items-center text-lg font-bold text-white shadow-lg shadow-blue-500/30">${esc(u.name[0].toUpperCase())}</div>
+        <div class="flex-1">
+          <div class="font-semibold">${esc(u.name)}</div>
+          <div class="text-xs text-[color:var(--mute)]">${esc(u.email)}</div>
+          <div class="flex items-center gap-2 mt-1">
+            <span class="plan-badge ${pro?'plan-pro':'plan-free'}">${pro?'Pro':'Free'}</span>
+            <span class="text-xs text-[color:var(--mute)]">seit ${new Date(u.created).toLocaleDateString('de-DE')}</span>
+          </div>
+        </div>
+      </div>
+      <label class="block">Name <input id="ac-name" value="${esc(u.name)}" class="mt-1"></label>
+      <button id="ac-save" class="btn w-full rounded-xl py-2.5 font-semibold text-sm">Name speichern</button>
+      ${!pro ? `<button id="ac-upgrade" class="w-full rounded-xl py-2.5 font-semibold text-sm border border-amber-400/40 text-amber-400 hover:bg-amber-500/10 transition-all flex items-center justify-center gap-2">
+        <i data-lucide="crown" class="w-4 h-4"></i>Auf Pro upgraden – 1,99 €
+      </button>` : ''}
+      <button id="ac-exp" class="ghost w-full rounded-xl py-2.5 border border-white/15 text-sm">Chats exportieren (JSON)</button>
+      <button id="ac-out" class="ghost w-full rounded-xl py-2.5 border border-white/15 text-sm">Abmelden</button>
+      <button id="ac-del" class="w-full rounded-xl py-2.5 border border-red-400/40 text-red-300 hover:bg-red-500/10 transition-all text-sm">Konto und alle Chats löschen</button>
+    </div>
+  `);
   $('#x').onclick = closeModal;
   $('#ac-save').onclick = () => { const n = $('#ac-name').value.trim(); if (!n) return toast('Name darf nicht leer sein.'); Auth.update({ name: n }); S.user = Auth.current(); closeModal(); render(); toast('Name gespeichert.'); };
   $('#ac-exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S.data.chats, null, 2)], { type: 'application/json' })); a.download = 'blue-ai-chats.json'; a.click(); URL.revokeObjectURL(a.href); };
   $('#ac-out').onclick = () => { Auth.logout(); location.reload(); };
   $('#ac-del').onclick = () => { if (confirm('Konto und alle Chats unwiderruflich löschen?')) { Auth.remove(); location.reload(); } };
+  const up = $('#ac-upgrade'); if (up) up.onclick = () => { closeModal(); openPlansModal(); };
 }
 
 /* ---------- Start ---------- */
